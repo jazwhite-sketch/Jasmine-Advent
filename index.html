@@ -463,13 +463,17 @@ async function loadAstrowoche(day) {
     const data = await response.json();
     const parts = ["Vormittag", "Nachmittag", "Abend"];
     if (!dialog.open || activeDay !== day || today() !== date || data?.date !== date ||
-        typeof data.title !== "string" || !data.title.trim() ||
-        !parts.every(part => typeof data.sections?.[part] === "string" && data.sections[part].trim())) return;
+        typeof data.title !== "string" || !data.title.trim()) return;
+    const availableParts = parts.filter(part => {
+      const excerpt = data.sections?.[part];
+      return typeof excerpt === "string" && /[.!?]$/.test(excerpt.trim()) && !excerpt.trim().endsWith("...");
+    });
+    if (!availableParts.length) return;
 
     $("astrowoche-title").textContent = data.title;
     const list = $("astrowoche-sections");
     list.replaceChildren();
-    for (const part of parts) {
+    for (const part of availableParts) {
       const label = document.createElement("dt");
       label.textContent = part;
       const excerpt = document.createElement("dd");
