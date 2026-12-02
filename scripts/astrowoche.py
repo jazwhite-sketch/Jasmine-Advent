@@ -2,6 +2,7 @@
 from datetime import datetime
 import gzip
 from html.parser import HTMLParser
+from itertools import product
 import json
 from pathlib import Path
 import re
@@ -35,9 +36,48 @@ class TextBlocks(HTMLParser):
             self.tag = None
 
 
-def excerpt(text, budget, always_mark=False):
-    words = text.split()
-    return " ".join(words[:budget]) + (" …" if len(words) > budget or always_mark else "")
+MAX_QUOTED_WORDS = 24
+ABBREVIATION = re.compile(r"(?:\b(?:ca|bzw|usw|z|d|u|Dr|Nr|ggf|inkl|Mio|Std)\.|\d\.)$", re.IGNORECASE)
+SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[„"A-ZÄÖÜ0-9])')
+
+
+def sentences(text):
+    start = 0
+    for boundary in SENTENCE_END.finditer(text):
+        candidate = text[start:boundary.start()]
+        if not ABBREVIATION.search(candidate) and not candidate.endswith("..."):
+            yield candidate
+            start = boundary.end()
+    tail = text[start:]
+    if tail.endswith((".", "!", "?")) and not tail.endswith("..."):
+        yield tail
+
+
+def select_excerpts(paragraphs, title):
+    budget = MAX_QUOTED_WORDS - len(title.split())
+    choices = []
+    for part in PARTS:
+        excerpts = [
+            (index, sentence, len(sentence.split()))
+            for index, sentence in enumerate(sentences(" ".join(paragraphs[part])))
+            if 4 <= len(sentence.split()) <= budget
+        ]
+        choices.append(excerpts + [(0, "", 0)])
+
+    best = {}
+    best_rank = (0, 0, 0)
+    for combination in product(*choices):
+        total = sum(words for _, _, words in combination)
+        if total > budget:
+            continue
+        selected = {
+            part: sentence for part, (_, sentence, _) in zip(PARTS, combination)
+            if sentence
+        }
+        rank = (len(selected), -sum(index for index, _, _ in combination), total)
+        if rank > best_rank:
+            best, best_rank = selected, rank
+    return best
 
 
 def parse_horoscope(html, day):
@@ -52,21 +92,23 @@ def parse_horoscope(html, day):
         raise ValueError("Datierte Löwe-Überschrift fehlt oder Datum stimmt nicht.")
 
     result = {"date": day.isoformat(), "title": "", "sections": {}}
+    paragraphs = {part: [] for part in PARTS}
     part = None
     for tag, text in blocks[index + 1:]:
         if tag in {"h1", "h2"}:
             if tag == "h2" and not result["title"] and part is None and text:
-                result["title"] = excerpt(text, 4)
+                result["title"] = text if len(text.split()) <= 6 else "Löwe am heutigen Tag"
                 continue
             break
         if tag == "h3":
             part = text if text in PARTS else None
-        if tag == "p" and part and text and part not in result["sections"]:
-            result["sections"][part] = excerpt(text, 5, always_mark=True)
-            if len(result["sections"]) == len(PARTS):
+            if part is None and all(paragraphs.values()):
                 break
-    if not result["title"] or set(result["sections"]) != set(PARTS):
+        if tag == "p" and part and text:
+            paragraphs[part].append(text)
+    if not result["title"] or not all(paragraphs.values()):
         raise ValueError("Die erwarteten Abschnitte fehlen.")
+    result["sections"] = select_excerpts(paragraphs, result["title"])
     return result
 
 
