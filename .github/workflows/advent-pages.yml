@@ -5,6 +5,7 @@ on:
     paths:
       - "index.html"
       - "fotos/**"
+      - "video/**"
       - "scripts/astrowoche.py"
       - ".github/workflows/advent-pages.yml"
   workflow_dispatch:
@@ -34,6 +35,14 @@ jobs:
           mkdir _site
           cp index.html _site/
           if [ -d fotos ]; then cp -R fotos _site/; fi
+          mkdir _site/video
+          touch _site/video/days.txt
+          for day in {01..24}; do
+            if [ -s "video/$day.mp4" ]; then
+              cp "video/$day.mp4" _site/video/
+              printf '%s\n' "$day" >> _site/video/days.txt
+            fi
+          done
           python3 scripts/astrowoche.py _site/astrowoche
       - uses: actions/upload-pages-artifact@v4
         with:
