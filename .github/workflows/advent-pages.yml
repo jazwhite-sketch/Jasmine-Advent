@@ -9,8 +9,8 @@ on:
       - ".github/workflows/advent-pages.yml"
   workflow_dispatch:
   schedule:
-    - cron: "17 0,6,12,18,23 * 12 *"
-    - cron: "17 23 30 11 *"
+    - cron: "23 2,5,8,11,14,17,20,23 1-24 12 *"
+    - cron: "23 14,17,20,23 30 11 *"
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           mkdir _site
           cp index.html _site/
           if [ -d fotos ]; then cp -R fotos _site/; fi
-          python3 scripts/astrowoche.py _site/astrowoche-heute.json
+          python3 scripts/astrowoche.py _site/astrowoche
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
