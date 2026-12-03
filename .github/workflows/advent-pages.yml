@@ -7,8 +7,12 @@ on:
       - "fotos/**"
       - "video/**"
       - "assets/**"
+      - "horoscopes/**"
+      - "scripts/archive-horoscope.py"
       - ".github/workflows/advent-pages.yml"
   workflow_dispatch:
+  schedule:
+    - cron: "23 2,8,14,20 1-24 12 *"
 
 permissions:
   contents: read
@@ -22,16 +26,33 @@ jobs:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       pages: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Tageshoroskop im Repo archivieren
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          python3 scripts/archive-horoscope.py
+          if [ -d horoscopes ]; then git add -- horoscopes/; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Löwe-Tageshoroskop archivieren"
+          if ! git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"; then
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          fi
       - uses: actions/configure-pages@v5
       - name: Kalender mit Fotos und Videos vorbereiten
         run: |
           mkdir _site
           cp index.html _site/
           cp -R assets _site/
+          if [ -d horoscopes ]; then cp -R horoscopes _site/; fi
           if [ -d fotos ]; then cp -R fotos _site/; fi
           mkdir _site/video
           for day in {01..24}; do
