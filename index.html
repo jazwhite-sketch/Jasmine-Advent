@@ -448,7 +448,7 @@ function loadPhoto(day) {
   };
   request.onload = () => reveal(true);
   request.onerror = () => reveal(false);
-  request.src = "./" + PHOTO_DIRECTORY + "/" + padded(day) + "." + PHOTO_EXTENSION;
+  request.src = "./" + PHOTO_DIRECTORY + "/" + padded(day) + "." + PHOTO_EXTENSION + (day === 3 ? "?v=20261203" : "");
 }
 
 async function loadAstrowoche(day) {
@@ -458,7 +458,7 @@ async function loadAstrowoche(day) {
   if (today() !== date) return;
 
   try {
-    const response = await fetch("./astrowoche-heute.json?datum=" + date);
+    const response = await fetch("./astrowoche/" + date + ".json", {cache: "no-cache"});
     if (!response.ok) return;
     const data = await response.json();
     const parts = ["Vormittag", "Nachmittag", "Abend"];
