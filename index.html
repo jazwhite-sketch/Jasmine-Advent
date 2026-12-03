@@ -231,7 +231,7 @@ body:has(dialog[open]){overflow:hidden}
         <h3><span aria-hidden="true">✦</span> Dein Löwe-Tageshoroskop</h3>
         <p id="horoscope"></p>
         <section class="daily-horoscope" id="daily-horoscope" aria-labelledby="daily-title" hidden>
-          <p class="daily-source">Sigastra · Heute für Löwe</p>
+          <p class="daily-source">Sigastra · Löwe</p>
           <h4 id="daily-title"></h4>
           <p id="daily-text"></p>
         </section>
@@ -396,7 +396,6 @@ function renderCalendar() {
   $("progress").textContent = opened.size + " / 24 geöffnet";
   $("jump-label").textContent = todaysDoor ? "Heutiges Türchen öffnen" : "Zu den Türchen";
   jump.dataset.day = todaysDoor || "";
-  if (!activeDay || currentDate !== dateFor(activeDay)) $("daily-horoscope").hidden = true;
   $("calendar-date").hidden = previewActive;
   $("calendar-date").textContent = currentDate < dateFor(1)
     ? "Das erste Türchen öffnet am 1. Dezember."
@@ -500,35 +499,50 @@ function loadMemory(day) {
   video.src = "./video/" + number + ".mp4?v=20261203";
 }
 
-async function loadDailyHoroscope(day) {
-  const date = dateFor(day);
-  const card = $("daily-horoscope");
-  card.hidden = true;
-  if (today() !== date) return;
+let horoscopeRequest;
 
+async function fetchHoroscope(url, date, options = {}) {
   try {
-    const response = await fetch("https://sigastra.com/api/v1/daily?lang=de&sign=leo&full=1", {
-      cache: "no-cache",
-      credentials: "omit",
-      referrer: location.origin + location.pathname,
-      referrerPolicy: "unsafe-url",
-      signal: AbortSignal.timeout(6000)
-    });
-    if (!response.ok) return;
+    const response = await fetch(url, {cache: "no-cache", signal: AbortSignal.timeout(6000), ...options});
+    if (!response.ok) return null;
     const data = await response.json();
     const item = data.items?.[0];
-    if (!dialog.open || activeDay !== day || today() !== date || data.date !== date ||
-        data.kind !== "daily" || data.lang !== "de" || data.full !== true || typeof item?.sign !== "string" ||
+    if (data.date !== date || data.kind !== "daily" || data.lang !== "de" ||
+        data.full !== true || typeof item?.sign !== "string" ||
         !["leo", "löwe"].includes(item.sign.toLowerCase()) ||
-        typeof item.text !== "string" || !item.text.trim()) return;
-
-    $("daily-title").textContent = typeof item.title === "string" && item.title.trim()
-      ? item.title : "Löwe-Tageshoroskop";
-    $("daily-text").textContent = item.text;
-    card.hidden = false;
+        typeof item.text !== "string" || !item.text.trim()) return null;
+    return item;
   } catch {
-    // Ohne aktuellen API-Text bleibt das persönliche Tageshoroskop sichtbar.
+    return null;
   }
+}
+
+async function loadDailyHoroscope(day) {
+  const request = Symbol();
+  horoscopeRequest = request;
+  const date = dateFor(day);
+  const placeholder = $("horoscope");
+  const card = $("daily-horoscope");
+  const stillOpen = () => horoscopeRequest === request && dialog.open && activeDay === day;
+  placeholder.hidden = false;
+  card.hidden = true;
+
+  let item = await fetchHoroscope("./horoscopes/" + date + ".json", date);
+  if (!stillOpen()) return;
+  if (!item && today() === date) {
+    item = await fetchHoroscope("https://sigastra.com/api/v1/daily?lang=de&sign=leo&full=1", date, {
+      credentials: "omit",
+      referrer: location.origin + location.pathname,
+      referrerPolicy: "unsafe-url"
+    });
+  }
+  if (!item || !stillOpen()) return;
+
+  $("daily-title").textContent = typeof item.title === "string" && item.title.trim()
+    ? item.title : "Löwe-Tageshoroskop";
+  $("daily-text").textContent = item.text;
+  placeholder.hidden = true;
+  card.hidden = false;
 }
 
 function clearGiftMedia() {
