@@ -1,5 +1,5 @@
 """Generate a date-checked preview of the Leo horoscope for the calendar."""
-from datetime import datetime
+from datetime import datetime, timedelta
 import gzip
 from html.parser import HTMLParser
 from itertools import product
@@ -112,23 +112,41 @@ def parse_horoscope(html, day):
     return result
 
 
-def main(path):
-    now = datetime.now(ZoneInfo("Europe/Berlin"))
-    if now.month != 12 or now.day > 24:
-        return
-    try:
-        request = Request(SOURCE, headers={"Accept": "text/html", "Accept-Encoding": "gzip"})
-        with urlopen(request, timeout=20) as response:
-            payload = response.read(3_000_000)
-            if response.headers.get("Content-Encoding") == "gzip":
-                payload = gzip.decompress(payload)
-            html = payload.decode(response.headers.get_content_charset() or "utf-8")
-        result = parse_horoscope(html, now.date())
-    except (OSError, ValueError) as error:
-        print(f"::warning::Astrowoche-Vorschau übersprungen: {error}")
-        return
-    path.write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
+def fetch_horoscope(url, day):
+    request = Request(url, headers={
+        "Accept": "text/html",
+        "Accept-Encoding": "gzip",
+        "Cache-Control": "no-cache",
+    })
+    with urlopen(request, timeout=20) as response:
+        payload = response.read(3_000_000)
+        if response.headers.get("Content-Encoding") == "gzip":
+            payload = gzip.decompress(payload)
+        html = payload.decode(response.headers.get_content_charset() or "utf-8")
+    return parse_horoscope(html, day)
+
+
+def publish_horoscopes(directory, today):
+    sources = (
+        (today, SOURCE),
+        (today + timedelta(days=1), SOURCE.replace("/heute/", "/morgen/")),
+    )
+    for day, source in sources:
+        if day.month != 12 or day.day > 24:
+            continue
+        try:
+            result = fetch_horoscope(source, day)
+            if not result["sections"]:
+                raise ValueError("Kein vollständiger kurzer Auszug verfügbar.")
+        except (OSError, ValueError, EOFError) as error:
+            print(f"::warning::Astrowoche für {day.isoformat()}: {error}")
+            continue
+
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / (day.isoformat() + ".json")
+        path.write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Astrowoche für {day.isoformat()} vorbereitet ({len(result['sections'])} Abschnitte)")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    publish_horoscopes(Path(sys.argv[1]), datetime.now(ZoneInfo("Europe/Berlin")).date())
