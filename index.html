@@ -90,7 +90,7 @@ dialog::backdrop{background:#122b25ba;backdrop-filter:blur(4px)}
 .inside{padding:22px 24px 26px}
 .inside p{margin-bottom:0}
 .photo{margin:0 0 21px;border-radius:12px;background:#eedec9;overflow:hidden}
-.photo img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.photo img,.photo video{display:block;width:100%;max-height:52vh;object-fit:contain}
 .photo-placeholder{min-height:112px;display:grid;place-content:center;text-align:center;padding:18px;color:#634d42}
 .photo-placeholder strong{color:var(--red);font:400 1.65rem var(--display)}
 .reading{margin-bottom:20px}
@@ -220,6 +220,7 @@ body:has(dialog[open]){overflow:hidden}
     <div id="surprise" hidden>
       <figure class="photo">
         <img id="photo" alt="Ein Foto von uns beiden" hidden>
+        <div id="memory-video"></div>
         <div class="photo-placeholder" id="photo-placeholder" hidden><strong aria-hidden="true">♡</strong><span>Hier ist Platz für eine Erinnerung von uns.</span></div>
       </figure>
       <section class="reading">
@@ -435,20 +436,69 @@ function renderBonus(day) {
   bonus.hidden = false;
 }
 
-function loadPhoto(day) {
+let memoryRequest;
+
+function clearMemory() {
+  memoryRequest = null;
+  const panel = $("memory-video");
+  const video = panel.querySelector("video");
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+  panel.replaceChildren();
   photo.hidden = true;
+  photo.removeAttribute("src");
   $("photo-placeholder").hidden = true;
-  // Ein frisches Element verhindert, dass ein alter Request das neue Foto überschreibt.
-  const request = new Image();
-  const reveal = loaded => {
-    if (activeDay !== day || !dialog.open) return;
-    if (loaded) photo.src = request.src;
-    photo.hidden = !loaded;
-    $("photo-placeholder").hidden = loaded;
-  };
-  request.onload = () => reveal(true);
-  request.onerror = () => reveal(false);
-  request.src = "./" + PHOTO_DIRECTORY + "/" + padded(day) + "." + PHOTO_EXTENSION + (day === 3 ? "?v=20261203" : "");
+}
+
+async function loadMemory(day) {
+  const request = Symbol();
+  memoryRequest = request;
+  const isCurrent = () => memoryRequest === request && dialog.open;
+  const number = padded(day);
+
+  function showPhoto() {
+    if (!isCurrent()) return;
+    const image = new Image();
+    image.onload = () => {
+      if (!isCurrent()) return;
+      photo.src = image.src;
+      photo.hidden = false;
+    };
+    image.onerror = () => {
+      if (isCurrent()) $("photo-placeholder").hidden = false;
+    };
+    image.src = "./" + PHOTO_DIRECTORY + "/" + number + "." + PHOTO_EXTENSION
+      + (day === 3 ? "?v=20261203" : "");
+  }
+
+  let hasVideo = false;
+  try {
+    const response = await fetch("./video/days.txt", {cache: "no-cache"});
+    hasVideo = response.ok && (await response.text()).split(/\s+/).includes(number);
+  } catch {
+    // Ohne Video-Liste wird das Foto angezeigt.
+  }
+  if (!isCurrent()) return;
+  if (!hasVideo) {
+    showPhoto();
+    return;
+  }
+
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.setAttribute("aria-label", "Ein Video von uns beiden");
+  video.addEventListener("error", () => {
+    if (!isCurrent()) return;
+    video.remove();
+    showPhoto();
+  }, {once: true});
+  $("memory-video").append(video);
+  video.src = "./video/" + number + ".mp4";
 }
 
 async function loadAstrowoche(day) {
@@ -589,6 +639,7 @@ function renderGift(day, giftTitle, giftText) {
 
 function openDoor(day) {
   clearGiftMedia();
+  clearMemory();
   activeDay = day;
   const available = previewActive || isAvailable(day);
   $("day-label").textContent = "Türchen " + padded(day);
@@ -605,13 +656,15 @@ function openDoor(day) {
       opened.add(day);
       try { localStorage.setItem(storageKey, JSON.stringify([...opened])); } catch {}
     }
-    loadPhoto(day);
   } else {
     $("lock-message").textContent = "Dieses Türchen öffnet am " + day + ". Dezember um Mitternacht deutscher Zeit.";
   }
   renderCalendar();
   if (!dialog.open) dialog.showModal();
-  if (available) loadAstrowoche(day);
+  if (available) {
+    loadMemory(day);
+    loadAstrowoche(day);
+  }
   dialog.scrollTop = 0;
 }
 
@@ -653,8 +706,7 @@ dialog.addEventListener("click", event => { if (event.target === dialog) dialog.
 dialog.addEventListener("close", () => {
   clearGiftMedia();
   activeDay = null;
-  photo.hidden = true;
-  photo.removeAttribute("src");
+  clearMemory();
 });
 
 function refreshDate() {
