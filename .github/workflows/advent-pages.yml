@@ -6,12 +6,8 @@ on:
       - "index.html"
       - "fotos/**"
       - "video/**"
-      - "scripts/astrowoche.py"
       - ".github/workflows/advent-pages.yml"
   workflow_dispatch:
-  schedule:
-    - cron: "23 2,5,8,11,14,17,20,23 1-24 12 *"
-    - cron: "23 14,17,20,23 30 11 *"
 
 permissions:
   contents: read
@@ -30,20 +26,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Kalender mit aktueller Horoskopvorschau vorbereiten
+      - name: Kalender mit Fotos und Videos vorbereiten
         run: |
           mkdir _site
           cp index.html _site/
           if [ -d fotos ]; then cp -R fotos _site/; fi
           mkdir _site/video
-          touch _site/video/days.txt
           for day in {01..24}; do
             if [ -s "video/$day.mp4" ]; then
               cp "video/$day.mp4" _site/video/
-              printf '%s\n' "$day" >> _site/video/days.txt
             fi
           done
-          python3 scripts/astrowoche.py _site/astrowoche
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
