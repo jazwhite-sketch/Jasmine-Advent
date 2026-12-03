@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "fotos/**"
       - "video/**"
+      - "assets/**"
       - ".github/workflows/advent-pages.yml"
   workflow_dispatch:
 
@@ -30,6 +31,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html _site/
+          cp -R assets _site/
           if [ -d fotos ]; then cp -R fotos _site/; fi
           mkdir _site/video
           for day in {01..24}; do
