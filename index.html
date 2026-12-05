@@ -179,6 +179,25 @@ body:has(dialog[open]){overflow:hidden}
 .lotto-status:not(:empty){margin-top:8px;color:#742d37}
 .lotto-note{margin-top:9px;color:#5e5547}
 @media(max-width:450px){.lotto-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.scratch-ticket{margin:0 0 16px;overflow:hidden;border:1px solid #c8a665;border-radius:14px;background:#fff6e3;color:#26382d}
+.scratch-heading{padding:14px 16px;background:#234b3d;color:#fff4d8}
+.scratch-heading h3{margin:0 0 4px;color:inherit;font:700 1.26rem var(--display)}
+.scratch-heading p,.scratch-body p{margin:0;font-size:.86rem}
+.scratch-body{max-width:385px;margin:auto;padding:14px 16px}
+.scratch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.scratch-cell{position:relative;display:grid;place-items:center;aspect-ratio:1.26;min-width:0;padding:0;overflow:hidden;border:1px solid #c8a665;border-radius:8px;background:#fffbed;color:#26382d;cursor:crosshair}
+.scratch-symbol{font-size:clamp(1.7rem,8vw,2.7rem);line-height:1;pointer-events:none}
+.scratch-cell canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scratch-cell.scratch-winner{z-index:1;border-color:#ab6518;background:#ffedab;box-shadow:0 0 10px 2px #e6a7339c;animation:scratch-glow .75s ease-out 2}
+@keyframes scratch-glow{50%{transform:scale(1.07);box-shadow:0 0 15px 3px #efa819}}
+.scratch-progress{font-weight:750;color:#704522}
+.scratch-popup{padding:0;width:min(330px,calc(100% - 28px));border:1px solid #cfab69;border-radius:16px;background:#fffaec;color:#23483c}
+.scratch-popup::backdrop{background:#15271cb8}
+.scratch-popup-content{padding:23px 16px;text-align:center}
+.scratch-stars{font-size:2rem;color:#ae7127;margin-bottom:8px}
+.scratch-popup h2{margin:0 0 16px;font:700 1.55rem var(--display)}
+.scratch-collect{padding:.55rem .95rem;border:1px solid #23483c;border-radius:8px;background:#23483c;color:#fff4d8;font:700 .93rem var(--sans);cursor:pointer}
+.scratch-symbol img{display:block;width:1em;height:1em}
 </style>
 <link rel="canonical" href="https://sigastra.com/de/tageshoroskop">
 </head>
@@ -259,6 +278,17 @@ body:has(dialog[open]){overflow:hidden}
           <p id="daily-text"></p>
         </section>
       </section>
+      <section class="scratch-ticket" id="scratch-ticket" aria-labelledby="scratch-title" hidden>
+        <div class="scratch-heading">
+          <h3 id="scratch-title">Dein Weihnachts-Rubbellos</h3>
+          <p>Drei gleiche Symbole und du hast gewonnen!</p>
+        </div>
+        <div class="scratch-body">
+          <p id="scratch-help">Rubbel alle neun Felder mit dem Finger oder der Maus frei. Mit der Tastatur öffnest du ein Feld per Enter.</p>
+          <div class="scratch-grid" id="scratch-grid" role="group" aria-label="Neun Rubbelfelder" aria-describedby="scratch-help"></div>
+          <p class="scratch-progress" id="scratch-progress" role="status">0 von 9 Feldern frei</p>
+        </div>
+      </section>
       <section class="lotto-slip" id="lotto-slip" aria-labelledby="lotto-title" hidden>
         <div class="lotto-header">
           <h3 id="lotto-title">Dein Weihnachts-Tippschein</h3>
@@ -296,6 +326,14 @@ body:has(dialog[open]){overflow:hidden}
       </section>
       <section class="bonus" id="bonus" hidden></section>
     </div>
+  </div>
+</dialog>
+
+<dialog class="scratch-popup" id="scratch-popup" aria-labelledby="scratch-win-title">
+  <div class="scratch-popup-content">
+    <div class="scratch-stars" aria-hidden="true">✦ 🎅 ✦</div>
+    <h2 id="scratch-win-title">Du hast 1€ gewonnen!</h2>
+    <form method="dialog"><button class="scratch-collect" autofocus>Juhu!</button></form>
   </div>
 </dialog>
 
@@ -704,6 +742,9 @@ function openDoor(day) {
   $("surprise").hidden = !available;
   $("door-inspiration").hidden = !available || day !== 4;
   $("tchibo-coupon").hidden = !available || day !== 5;
+  closeScratchTicket();
+  $("scratch-ticket").hidden = !available || day !== 6;
+  if (available && day === 6) openScratchTicket();
   $("lotto-slip").hidden = !available || day !== 8;
   if (available && day === 8) {
     lottoStatus.textContent = "";
@@ -838,6 +879,178 @@ $("lotto-form").addEventListener("submit", async event => {
   }
 });
 
+const scratchSymbols = [
+  ["🍬", "Zuckerstange"], ["🎅", "Weihnachtsmann"], ["🎄", "Tannenbaum"],
+  ["❄️", "Schneeflocke"], ["🎄", "Tannenbaum"], ["🎅", "Weihnachtsmann"],
+  ["🎅", "Weihnachtsmann"], ["🍬", "Zuckerstange"], ["❄️", "Schneeflocke"]
+];
+const scratchGrid = $("scratch-grid");
+const scratchPopup = $("scratch-popup");
+const scratchKey = storageKey + "/scratch-6";
+const scratchCanvasSize = 100;
+const scratchPreview = new Set();
+const scratchSaved = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(scratchKey));
+  if (Array.isArray(saved)) {
+    for (const index of saved) {
+      if (Number.isInteger(index) && index >= 0 && index < scratchSymbols.length) scratchSaved.add(index);
+    }
+  }
+} catch {}
+let scratchRound;
+let scratchPointer;
+let scratchLastPoint;
+let scratchWinTimer;
+const scratchCells = [];
+
+function paintScratchCover(context) {
+  const size = scratchCanvasSize;
+  const gold = context.createLinearGradient(0, 0, size, size);
+  gold.addColorStop(0, "#ead19e");
+  gold.addColorStop(.52, "#b88745");
+  gold.addColorStop(1, "#f7e3ae");
+  context.fillStyle = gold;
+  context.fillRect(0, 0, size, size);
+  context.strokeStyle = "#fff8db70";
+  context.lineWidth = 1;
+  for (let x = -size; x < size; x += 10) {
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x + size, size);
+    context.stroke();
+  }
+  context.fillStyle = "#62451f";
+  context.font = "28px Georgia, serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText("✧", size / 2, size / 2);
+}
+
+function showScratchProgress() {
+  const won = scratchRound.size === scratchSymbols.length;
+  $("scratch-progress").textContent = won ? "Du hast 1€ gewonnen!" : scratchRound.size + " von 9 Feldern frei";
+  for (const { tile, canvas, index } of scratchCells) {
+    const uncovered = scratchRound.has(index);
+    const label = scratchSymbols[index][1];
+    canvas.hidden = uncovered;
+    tile.setAttribute("aria-label", "Rubbelfeld " + (index + 1) + (uncovered ? ": " + label : ", verdeckt"));
+    tile.setAttribute("aria-disabled", String(uncovered));
+    tile.classList.toggle("scratch-winner", won && label === "Weihnachtsmann");
+  }
+}
+
+function revealScratchCell(index) {
+  if (!scratchRound || scratchRound.has(index)) return;
+  scratchRound.add(index);
+  if (!previewActive) {
+    try { localStorage.setItem(scratchKey, JSON.stringify([...scratchSaved])); } catch {}
+  }
+  showScratchProgress();
+  if (scratchRound.size !== scratchSymbols.length) return;
+  const animated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scratchWinTimer = setTimeout(() => {
+    if (activeDay === 6 && dialog.open) scratchPopup.showModal();
+  }, animated ? 650 : 0);
+}
+
+function openScratchTicket() {
+  scratchRound = previewActive ? scratchPreview : scratchSaved;
+  if (!scratchCells.length) {
+    for (const [index, [symbol]] of scratchSymbols.entries()) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "scratch-cell";
+      tile.dataset.scratchIndex = String(index);
+      const artwork = document.createElement("span");
+      artwork.className = "scratch-symbol";
+      artwork.setAttribute("aria-hidden", "true");
+      if (symbol === "🍬") {
+        const cane = document.createElement("img");
+        cane.alt = "";
+        cane.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTE3IDQwIDMzIDE3YTggOCAwIDAgMC0xMy05bC0zIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmFmNSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3IDQwIDMzIDE3YTggOCAwIDAgMC0xMy05bC0zIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M2MzMzOSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNyIvPjwvc3ZnPg==";
+        artwork.append(cane);
+      } else {
+        artwork.textContent = symbol;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = scratchCanvasSize;
+      canvas.setAttribute("aria-hidden", "true");
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      tile.append(artwork, canvas);
+      tile.addEventListener("click", event => {
+        if (event.detail === 0 || !context) revealScratchCell(index);
+      });
+      scratchGrid.append(tile);
+      scratchCells.push({ tile, canvas, context, index });
+    }
+  }
+  for (const { context, index } of scratchCells) {
+    if (context && !scratchRound.has(index)) paintScratchCover(context);
+  }
+  showScratchProgress();
+}
+
+function clearScratchPointer() {
+  scratchPointer = undefined;
+  scratchLastPoint = undefined;
+}
+
+function eraseScratchAt(event) {
+  const tile = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-scratch-index]");
+  if (!tile || !scratchGrid.contains(tile)) {
+    scratchLastPoint = undefined;
+    return;
+  }
+  const index = Number(tile.dataset.scratchIndex);
+  const { canvas, context } = scratchCells[index];
+  if (!context || scratchRound.has(index)) {
+    scratchLastPoint = undefined;
+    return;
+  }
+  const box = canvas.getBoundingClientRect();
+  const x = (event.clientX - box.left) * canvas.width / box.width;
+  const y = (event.clientY - box.top) * canvas.height / box.height;
+  const previous = scratchLastPoint?.index === index ? scratchLastPoint : { x, y };
+  context.save();
+  context.globalCompositeOperation = "destination-out";
+  context.lineWidth = 24;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(previous.x, previous.y);
+  context.lineTo(x + .01, y);
+  context.stroke();
+  context.restore();
+  scratchLastPoint = { index, x, y };
+  const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  let erased = 0;
+  for (let offset = 3; offset < rgba.length; offset += 4) {
+    if (rgba[offset] < 128) erased++;
+  }
+  if (erased >= canvas.width * canvas.height * .58) revealScratchCell(index);
+}
+
+scratchGrid.addEventListener("pointerdown", event => {
+  if (scratchPointer !== undefined || event.button !== 0) return;
+  scratchPointer = event.pointerId;
+  scratchGrid.setPointerCapture(event.pointerId);
+  eraseScratchAt(event);
+});
+scratchGrid.addEventListener("pointermove", event => {
+  if (event.pointerId === scratchPointer) eraseScratchAt(event);
+});
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  scratchGrid.addEventListener(name, event => {
+    if (event.pointerId === scratchPointer) clearScratchPointer();
+  });
+}
+
+function closeScratchTicket() {
+  clearTimeout(scratchWinTimer);
+  clearScratchPointer();
+  if (scratchPopup.open) scratchPopup.close();
+}
+
 const tones = ["berry","ivory","fir","blush","biscuit","fir","biscuit","berry","blush","fir","ivory","berry","fir","blush","ivory","biscuit","berry","fir","blush","biscuit","berry","ivory","fir","berry"];
 const motifs = ["✦","♡","❄","✧","✴","❅"];
 const grid = $("doors");
@@ -874,6 +1087,7 @@ jump.addEventListener("click", event => {
 dialog.querySelector(".close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 dialog.addEventListener("close", () => {
+  closeScratchTicket();
   clearGiftMedia();
   activeDay = null;
   clearMemory();
