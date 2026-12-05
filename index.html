@@ -111,6 +111,7 @@ dialog::backdrop{background:#122b25ba;backdrop-filter:blur(4px)}
 .gift-media video,.gift-media img,.gift-media iframe{display:block;width:100%;border:0;border-radius:9px}
 .gift-media video,.gift-media img{max-height:58vh;object-fit:contain;background:#2c231e}
 .gift-media iframe{height:clamp(430px,68vh,660px);background:#fff;margin-top:8px}
+.gift-media .spotify-player{height:152px;background:#1f463a}
 .gift-media .media-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:9px}
 .gift-media .media-note{margin-top:8px;color:var(--muted);font-size:.82rem}
 .gift-media a{color:var(--green);font-weight:700;text-underline-offset:3px}
@@ -396,6 +397,12 @@ const MEDIA_GIFTS = {
     title: "Ein Reel für dich",
     src: "https://www.instagram.com/p/DgcfQKOS_Xd/"
   },
+  9: {
+    type: "spotify",
+    title: "Hals über Kopf",
+    text: "frytz & Dominik Hartz",
+    trackId: "6na2BbMxVT9ZXFX5JHns6Q"
+  },
 };
 
 // Reihenfolge 1–24. Pro Tag: [Horoskop, optionaler Gutscheintitel, optionaler Gutscheintext].
@@ -408,7 +415,7 @@ const DAYS = [
   ["Heute stehen die Chancen gut, dass eine Kleinigkeit deinen ganzen Tag heller macht. Schau mit Nikolausaugen auf deinen Lieblingssnack und teil nur, wenn du wirklich willst.", "Nikolaus-Nachschub", "Dein Lieblingssnack geht auf mich. Auch wenn dafür ein kleiner Umweg nötig ist."],
   ["Ein Gedanke, den du schon länger mit dir herumträgst, darf heute raus. Zwischen Lichterketten und Alltag gibt es genug Platz für ein richtig gutes Gespräch.", "Spaziergang mit warmem Getränk", "Wir drehen eine Runde, die du aussuchst. Kaffee, Tee oder Kakao unterwegs spendiere ich."],
   ["Heute hast du Glück bei Entscheidungen, die sich nach einem klaren Ja anfühlen. Wenn es bei der Duftwahl zwei klare Jas sind, hilft eine zweite Schnupperrunde.", "Eine kleine Beauty-Auszeit", "Such dir eine Gesichtsmasken- oder Bade-Zeit aus. Ich organisiere die passende Kleinigkeit."],
-  ["Die Sterne finden, du hast genug auf dem Schirm. Lass heute ruhig jemanden eine Entscheidung übernehmen und behalte deine Energie für den besten Teil des Tages.", "Heute plane ich", "Ein gemeinsamer Abend, den ich komplett organisiere. Du sagst nur, wann du Zeit hast."],
+  ["Die Sterne finden, du hast genug auf dem Schirm. Lass heute ruhig jemanden eine Entscheidung übernehmen und behalte deine Energie für den besten Teil des Tages."],
   ["Kleine Abenteuer stehen dir heute besonders gut. Sogar eine andere Straße nach Hause kann die richtige Abzweigung sein, wenn sie an schönen Fenstern vorbeiführt.", "Eine Runde Weihnachtsmarkt", "Ein Heißgetränk und eine Leckerei deiner Wahl gehen auf mich. Der schönste Stand ist deine Entscheidung."],
   ["Heute darfst du dein Tempo selbst bestimmen. Die Sterne haben ausdrücklich nichts dagegen, wenn dein größter Programmpunkt aus einer Extraportion Gemütlichkeit besteht.", "Ausschlafen mit Frühstück", "An einem freien Morgen lasse ich dich ausschlafen und mache in der Zwischenzeit Frühstück."],
   ["Das Universum ist heute empfänglich für sehr konkrete Wünsche. Wer dir eine Freude machen will, darf ruhig erfahren, welche Pizza du wirklich meinst.", "Pizza nach deinen Regeln", "Du bestimmst Belag und Beilage. Ich bestelle oder backe, je nachdem, worauf du Lust hast."],
@@ -668,6 +675,21 @@ function renderGift(day, giftTitle, giftText) {
     notice.textContent = message;
     notice.hidden = false;
   };
+
+  if (media.type === "spotify") {
+    const frame = document.createElement("iframe");
+    frame.className = "spotify-player";
+    frame.title = "Spotify-Player: " + media.title;
+    frame.src = "https://open.spotify.com/embed/track/" + media.trackId;
+    frame.loading = "lazy";
+    frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    const actions = document.createElement("div");
+    actions.className = "media-actions";
+    actions.append(mediaLink("Auf Spotify öffnen", "https://open.spotify.com/track/" + media.trackId));
+    panel.append(frame, actions);
+    return;
+  }
 
   if (media.type === "instagram") {
     const post = /^https:\/\/(?:www\.)?instagram\.com\/(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/i.exec(media.src);
