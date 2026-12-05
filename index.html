@@ -156,6 +156,29 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:360px){.door{padding-inline:8px}.door-state{font-size:.65rem}.brand{gap:.35rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.lotto-slip{margin:0 0 16px;border:1px solid #caaf79;border-radius:12px;overflow:hidden;background:#fffcf2;color:#233831}
+.lotto-header{padding:14px 16px;background:#1f463a;color:#fff4d8}
+.lotto-header h3{margin:0 0 3px;color:inherit;font:700 1.26rem var(--display)}
+.lotto-header p,.lotto-note,.lotto-status{margin:0;font-size:.82rem}
+#lotto-form{padding:13px 15px}
+.lotto-field{min-width:0;margin:0 0 11px;padding:8px 0 0;border:0;border-top:1px dashed #caaf79}
+.lotto-field legend{padding:0 7px 0 0;color:#23483c;font-weight:800;font-size:.84rem}
+.lotto-field legend span{color:#65543a;font-variant-numeric:tabular-nums;margin-left:5px}
+.lotto-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.lotto-euro .lotto-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lotto-grid button{display:grid;place-items:center;min-height:36px;padding:0;border:1px solid #aeb8a9;border-radius:4px;background:#f8f8ed;color:#213b33;font:700 .83rem var(--sans);cursor:pointer}
+.lotto-euro button{border-color:#d4ad66;background:#fff2cf}
+.lotto-grid button[aria-pressed="true"]{border-color:#1f463a;background:#1f463a;color:white;box-shadow:inset 0 0 0 2px #e6d7a4}
+.lotto-euro button[aria-pressed="true"]{border-color:#815820;background:#815820;color:white}
+.lotto-picks{margin:8px 0 10px;font-size:.87rem;font-weight:650;font-variant-numeric:tabular-nums}
+.lotto-actions{display:flex;flex-wrap:wrap;gap:8px}
+.lotto-actions button{min-height:40px;padding:.45rem .7rem;border:1px solid #1f463a;border-radius:7px;cursor:pointer;font:700 .83rem var(--sans)}
+.lotto-primary{background:#1f463a;color:white}
+.lotto-secondary{background:transparent;color:#1f463a}
+.lotto-actions button:disabled{opacity:.55;cursor:default}
+.lotto-status:not(:empty){margin-top:8px;color:#742d37}
+.lotto-note{margin-top:9px;color:#5e5547}
+@media(max-width:450px){.lotto-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 </style>
 <link rel="canonical" href="https://sigastra.com/de/tageshoroskop">
 </head>
@@ -235,6 +258,29 @@ body:has(dialog[open]){overflow:hidden}
           <h4 id="daily-title"></h4>
           <p id="daily-text"></p>
         </section>
+      </section>
+      <section class="lotto-slip" id="lotto-slip" aria-labelledby="lotto-title" hidden>
+        <div class="lotto-header">
+          <h3 id="lotto-title">Dein Weihnachts-Tippschein</h3>
+          <p>Wähle 5 Hauptzahlen und 2 Eurozahlen.</p>
+        </div>
+        <form id="lotto-form">
+          <fieldset class="lotto-field">
+            <legend>Hauptzahlen <span id="lotto-main-count">0 / 5</span></legend>
+            <div class="lotto-grid" id="lotto-main"></div>
+          </fieldset>
+          <fieldset class="lotto-field lotto-euro">
+            <legend>Eurozahlen <span id="lotto-euro-count">0 / 2</span></legend>
+            <div class="lotto-grid" id="lotto-euro"></div>
+          </fieldset>
+          <p class="lotto-picks" id="lotto-picks" aria-live="polite">Dein Tipp wartet auf deine Zahlen.</p>
+          <div class="lotto-actions">
+            <button type="submit" class="lotto-primary" id="lotto-send" disabled>Tipp an Jasper senden</button>
+            <button type="button" class="lotto-secondary" id="lotto-copy" disabled>Zahlen kopieren</button>
+          </div>
+          <p class="lotto-status" id="lotto-status" role="status"></p>
+          <p class="lotto-note">Der Tippschein schickt deine Auswahl per E-Mail an Jasper. Es wird kein Los gekauft.</p>
+        </form>
       </section>
       <section class="ticket" id="gift-ticket">
         <p class="ticket-label" id="gift-label">Gutschein von mir</p>
@@ -658,6 +704,11 @@ function openDoor(day) {
   $("surprise").hidden = !available;
   $("door-inspiration").hidden = !available || day !== 4;
   $("tchibo-coupon").hidden = !available || day !== 5;
+  $("lotto-slip").hidden = !available || day !== 8;
+  if (available && day === 8) {
+    lottoStatus.textContent = "";
+    updateLotto();
+  }
 
   if (available) {
     const [reading, giftTitle, giftText] = DAYS[day - 1];
@@ -679,6 +730,113 @@ function openDoor(day) {
   }
   dialog.scrollTop = 0;
 }
+
+// Nach der Aktivierung kann hier auch der FormSubmit-Alias statt der E-Mail stehen.
+const LOTTO_RECIPIENT = "jasper.witt@gmx.de";
+const lottoGroups = [
+  { id: "lotto-main", max: 50, required: 5, numbers: new Set(), buttons: [] },
+  { id: "lotto-euro", max: 12, required: 2, numbers: new Set(), buttons: [] }
+];
+const lottoStatus = $("lotto-status");
+const lottoSend = $("lotto-send");
+const lottoCopy = $("lotto-copy");
+let lottoSending = false;
+let lottoSent = { normal: "", preview: "" };
+
+function sortedLottoNumbers(group) {
+  return [...group.numbers].sort((a, b) => a - b).map(padded).join(", ");
+}
+
+function lottoSelection() {
+  const [main, euro] = lottoGroups.map(sortedLottoNumbers);
+  return { main, euro, key: main + "|" + euro };
+}
+
+function updateLotto() {
+  for (const group of lottoGroups) {
+    $(group.id + "-count").textContent = group.numbers.size + " / " + group.required;
+    for (const [number, button] of group.buttons) {
+      button.setAttribute("aria-pressed", String(group.numbers.has(number)));
+      button.disabled = lottoSending;
+    }
+  }
+  const { main, euro, key } = lottoSelection();
+  const complete = lottoGroups.every(group => group.numbers.size === group.required);
+  const sent = lottoSent[previewActive ? "preview" : "normal"] === key;
+  $("lotto-picks").textContent = "Hauptzahlen: " + (main || "–") + " · Eurozahlen: " + (euro || "–");
+  lottoSend.disabled = !complete || lottoSending || sent;
+  lottoCopy.disabled = !complete;
+  lottoSend.textContent = lottoSending ? "Wird gesendet …" : sent ? "Tipp gesendet" : previewActive ? "Test-Tipp senden" : "Tipp an Jasper senden";
+}
+
+for (const group of lottoGroups) {
+  for (let number = 1; number <= group.max; number++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = padded(number);
+    button.addEventListener("click", () => {
+      if (group.numbers.has(number)) group.numbers.delete(number);
+      else if (group.numbers.size < group.required) group.numbers.add(number);
+      else {
+        lottoStatus.textContent = "Wähle zuerst eine Zahl in diesem Feld ab.";
+        return;
+      }
+      lottoStatus.textContent = "";
+      updateLotto();
+    });
+    $(group.id).append(button);
+    group.buttons.push([number, button]);
+  }
+}
+updateLotto();
+
+lottoCopy.addEventListener("click", async () => {
+  const { main, euro } = lottoSelection();
+  try {
+    await navigator.clipboard.writeText("5 Hauptzahlen: " + main + "\n2 Eurozahlen: " + euro);
+    lottoStatus.textContent = "Zahlen kopiert.";
+  } catch {
+    lottoStatus.textContent = "Du kannst die Zahlen oben auch markieren und kopieren.";
+  }
+});
+
+$("lotto-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (lottoSend.disabled || activeDay !== 8 || !dialog.open) return;
+  const mode = previewActive ? "preview" : "normal";
+  const { main, euro, key } = lottoSelection();
+  lottoSending = true;
+  lottoStatus.textContent = "";
+  updateLotto();
+
+  try {
+    const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(LOTTO_RECIPIENT), {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({
+        _subject: mode === "preview" ? "[Test] Adventskalender – Tipp aus Türchen 8" : "Jasmines Tipp aus Türchen 8",
+        _captcha: "false",
+        _template: "table",
+        "5 Hauptzahlen": main,
+        "2 Eurozahlen": euro
+      })
+    });
+    const data = await response.json();
+    if (/activat|confirm/i.test(String(data.message || ""))) {
+      lottoStatus.textContent = "Der E-Mail-Versand wartet noch auf Jaspers Bestätigung. Du kannst die Zahlen kopieren.";
+      return;
+    }
+    if (!response.ok || ![true, "true"].includes(data.success)) throw new Error("Versand fehlgeschlagen");
+    lottoSent[mode] = key;
+    lottoStatus.textContent = mode === "preview" ? "Test-Tipp abgeschickt." : "Dein Tipp wurde an Jasper abgeschickt.";
+  } catch {
+    lottoStatus.textContent = "Der Versand konnte nicht bestätigt werden. Du kannst es erneut versuchen oder die Zahlen kopieren.";
+  } finally {
+    lottoSending = false;
+    updateLotto();
+  }
+});
 
 const tones = ["berry","ivory","fir","blush","biscuit","fir","biscuit","berry","blush","fir","ivory","berry","fir","blush","ivory","biscuit","berry","fir","blush","biscuit","berry","ivory","fir","berry"];
 const motifs = ["✦","♡","❄","✧","✴","❅"];
