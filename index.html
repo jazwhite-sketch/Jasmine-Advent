@@ -202,6 +202,52 @@ body:has(dialog[open]){overflow:hidden}
 .scratch-portrait{display:block;width:80%;height:92%}
 .scratch-portrait img{width:100%;height:100%;object-fit:contain}
 .scratch-stars img{width:1.75em;height:1.75em;object-fit:contain;vertical-align:middle}
+#scratch-reset{margin-top:8px;font-size:.81rem}
+.sport-ticket{margin:0 0 16px;overflow:hidden;border:1px solid #b5c6e2;border-radius:14px;background:#f6f9ff;color:#203557}
+.sport-heading{padding:14px 16px;background:#18396b;color:#fff}
+.sport-heading h3{margin:0 0 4px;color:inherit;font:700 1.28rem var(--display)}
+.sport-heading p,.sport-note,.sport-status{margin:0;font-size:.8rem}
+.sport-body{padding:14px 16px}
+.sport-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px;margin-bottom:14px}
+.sport-match div{display:grid;justify-items:center;gap:5px;font-size:.82rem}
+.sport-match img{width:48px;height:48px;object-fit:contain}
+.sport-ticket fieldset{margin:0 0 12px;padding:5px 0 0;border:0;min-width:0}
+.sport-ticket legend{font-weight:750;font-size:.85rem}
+.sport-odds,.sport-stakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sport-odds label,.sport-stakes label{position:relative;display:grid;cursor:pointer}
+.sport-ticket input{position:absolute;width:1px;height:1px;opacity:0}
+.sport-ticket label span{display:grid;align-content:center;justify-items:center;gap:2px;min-height:44px;padding:5px 3px;border:1px solid #b5c6e2;border-radius:7px;background:white;text-align:center;font-size:.72rem}
+.sport-odds strong{font-size:1.04rem}
+.sport-ticket .sport-boost span{border-color:#b68721;background:#fff3cb}
+.sport-boost small{color:#694804;font-size:.65rem;font-weight:800}
+.sport-ticket input:checked+span{outline:2px solid #245598;outline-offset:-2px;background:#e3ecff}
+.sport-ticket input:focus-visible+span{outline:3px solid #1f56a0;outline-offset:1px}
+#sport-payout{display:block;margin-bottom:8px;font-size:.87rem;font-weight:750}
+.sport-save{padding:.49rem .75rem;border:1px solid #18396b;border-radius:7px;background:#18396b;color:white;font:700 .83rem var(--sans);cursor:pointer}
+.sport-note{margin-top:10px;color:#425471}
+.sport-status:not(:empty){margin-top:7px;font-weight:700}
+#scratch-win-art .scratch-symbol{display:inline-block;width:auto;height:auto;vertical-align:middle}
+.wrapped{--wrapped-ink:#19152d;--wrapped-lime:#d8fe60;margin-bottom:19px;border-radius:15px;overflow:hidden;background:var(--wrapped-ink);color:#fff}
+.wrapped-cover{min-height:clamp(225px,58vw,350px);position:relative;display:grid;align-items:end;isolation:isolate;overflow:hidden;background:linear-gradient(152deg,#7a4be5 0 42%,#c54880 42% 52%,#321e67 52% 70%,#1d103f 70%)}
+.wrapped-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}
+.wrapped-cover::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(165deg,transparent 30%,#17102bb3 70%,#17102bf5 100%)}
+.wrapped-cover-copy{display:grid;justify-items:start;gap:12px;padding:clamp(16px,5vw,25px)}
+.wrapped-year{padding:.32rem .62rem;border-radius:999px;background:var(--wrapped-lime);color:var(--wrapped-ink);font-weight:850;font-size:.83rem}
+.inside .wrapped-cover h3{margin:0;color:white;font:900 clamp(1.7rem,6.5vw,3rem)/.97 var(--sans);letter-spacing:-.05em}
+.wrapped-cover h3 em{display:block;color:var(--wrapped-lime);font-style:normal}
+.wrapped-deck{padding:10px}
+.wrapped-card{padding:17px;border-radius:10px;color:var(--wrapped-ink)}
+.wrapped-card h4{margin:0 0 12px;font:850 1.2rem/1.1 var(--sans);letter-spacing:-.035em}
+.wrapped-top{background:#d8fe60}
+.wrapped-top ol{margin:0;padding-left:1.55rem;font-weight:720}
+.wrapped-top li{padding:.39rem 0 .39rem .18rem;overflow-wrap:anywhere}
+.wrapped-top li+li{border-top:1px solid #19152d33}
+.wrapped-genre{background:#f9a9dc}
+.wrapped-genre .wrapped-genre-name{margin:0 0 8px;font:900 clamp(1.45rem,6vw,2.1rem)/1.02 var(--sans);letter-spacing:-.045em;overflow-wrap:anywhere}
+.wrapped-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.wrapped-nav span{font-size:.84rem;font-weight:750}
+.wrapped-nav button{min-height:40px;padding:.45rem .72rem;border:1px solid #bcb2d3;border-radius:8px;background:transparent;color:#fff;font-weight:750;cursor:pointer}
+.wrapped-nav button:disabled{opacity:.55;cursor:default}
 </style>
 <link rel="canonical" href="https://sigastra.com/de/tageshoroskop">
 </head>
@@ -268,11 +314,36 @@ body:has(dialog[open]){overflow:hidden}
   <div class="inside">
     <p id="lock-message" hidden></p>
     <div id="surprise" hidden>
-      <figure class="photo">
+      <figure class="photo" id="memory-figure">
         <img id="photo" alt="Ein Foto von uns beiden" hidden>
         <div id="memory-video"></div>
         <div class="photo-placeholder" id="photo-placeholder" hidden><strong aria-hidden="true">♡</strong><span>Hier ist Platz für eine Erinnerung von uns.</span></div>
       </figure>
+      <section class="wrapped" id="wrapped" aria-labelledby="wrapped-title" hidden>
+        <div class="wrapped-cover">
+          <img id="wrapped-image" alt="Jasper und Jasmine" hidden>
+          <div class="wrapped-cover-copy">
+            <span class="wrapped-year">♫ <span id="wrapped-year"></span></span>
+            <h3 id="wrapped-title">Jasper &amp; Jasmine <em>Wrapped</em></h3>
+          </div>
+        </div>
+        <div class="wrapped-deck" id="wrapped-deck" hidden>
+          <article class="wrapped-card wrapped-top" id="wrapped-top" aria-labelledby="wrapped-top-title" hidden>
+            <h4 id="wrapped-top-title">Unsere Top 5 Ereignisse</h4>
+            <ol id="wrapped-events"></ol>
+          </article>
+          <article class="wrapped-card wrapped-genre" id="wrapped-genre" aria-labelledby="wrapped-genre-title" hidden>
+            <h4 id="wrapped-genre-title">Unser Lieblingsgenre</h4>
+            <p class="wrapped-genre-name" id="wrapped-genre-name"></p>
+            <p id="wrapped-genre-note" hidden></p>
+          </article>
+          <nav class="wrapped-nav" id="wrapped-nav" aria-label="Wrapped-Karten" hidden>
+            <button type="button" id="wrapped-prev">Zurück</button>
+            <span id="wrapped-position" role="status"></span>
+            <button type="button" id="wrapped-next">Weiter</button>
+          </nav>
+        </div>
+      </section>
       <section class="reading">
         <h3><span aria-hidden="true">✦</span> Dein Löwe-Tageshoroskop</h3>
         <p id="horoscope"></p>
@@ -291,6 +362,7 @@ body:has(dialog[open]){overflow:hidden}
           <p id="scratch-help">Rubbel alle neun Felder mit dem Finger oder der Maus frei. Mit der Tastatur öffnest du ein Feld per Enter.</p>
           <div class="scratch-grid" id="scratch-grid" role="group" aria-label="Neun Rubbelfelder" aria-describedby="scratch-help"></div>
           <p class="scratch-progress" id="scratch-progress" role="status">0 von 9 Feldern frei</p>
+          <button type="button" class="scratch-collect" id="scratch-reset" hidden>Neues Testlos ziehen</button>
         </div>
       </section>
       <section class="lotto-slip" id="lotto-slip" aria-labelledby="lotto-title" hidden>
@@ -316,6 +388,41 @@ body:has(dialog[open]){overflow:hidden}
           <p class="lotto-note">Der Tippschein schickt deine Auswahl per E-Mail an Jasper. Es wird kein Los gekauft.</p>
         </form>
       </section>
+      <section class="sport-ticket" id="sport-ticket" aria-labelledby="sport-title" hidden>
+        <div class="sport-heading">
+          <h3 id="sport-title">Kleine Sportwette gefällig?</h3>
+          <p>So., 13. Dezember · 13:30 Uhr · Ruhrstadion</p>
+        </div>
+        <div class="sport-body">
+          <div class="sport-match">
+            <div><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iRWJlbmVfMl8xXyIgd2lkdGg9IjE3MCIgaGVpZ2h0PSIxNzkiIHZlcnNpb249IjEuMSIgdmlld0JveD0iMCAwIDE3MCAxNzkiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtjbGlwLXBhdGg6dXJsKCNTVkdJRF8yXyk7fQoJLnN0MXtjbGlwLXBhdGg6dXJsKCNTVkdJRF80Xyk7ZmlsbDojMDA1QkE0O30KCS5zdDJ7Y2xpcC1wYXRoOnVybCgjU1ZHSURfNF8pO2ZpbGw6I0ZGRkZGRjt9Cgkuc3Qze2NsaXAtcGF0aDp1cmwoI1NWR0lEXzRfKTtmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtmaWxsOiMwMDVCQTQ7fQo8L3N0eWxlPgo8ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLjYwMDkgMCAwIDEuNjAwOSAxLjczMiAxLjczMikiPgoJPGRlZnM+CgkJPHJlY3QgaWQ9IlNWR0lEXzFfIiB3aWR0aD0iMTA0LjEiIGhlaWdodD0iMTA5LjkiLz4KCTwvZGVmcz4KCTxjbGlwUGF0aCBpZD0iU1ZHSURfMl8iPgoJCTx1c2Ugd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgeGxpbms6aHJlZj0iI1NWR0lEXzFfIi8+Cgk8L2NsaXBQYXRoPgoJPGcgY2xhc3M9InN0MCIgY2xpcC1wYXRoPSJ1cmwoI1NWR0lEXzJfKSI+CgkJPGRlZnM+CgkJCTxyZWN0IGlkPSJTVkdJRF8zXyIgd2lkdGg9IjEwNC4xIiBoZWlnaHQ9IjEwOS45Ii8+CgkJPC9kZWZzPgoJCTxjbGlwUGF0aCBpZD0iU1ZHSURfNF8iPgoJCQk8dXNlIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHhsaW5rOmhyZWY9IiNTVkdJRF8zXyIvPgoJCTwvY2xpcFBhdGg+PGcgc2hhcGUtcmVuZGVyaW5nPSJvcHRpbWl6ZVF1YWxpdHkiPgoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Im01Mi4xIDBjLTE3LjggMC0zNy4zIDUuMi01Mi4xIDEzLjYgMS41IDUzLjMgMzAuNCA4MS41IDUyLjEgOTYuMyAyMS42LTE0LjggNTAuNS00MyA1Mi4xLTk2LjMtMTQuOS04LjQtMzQuNC0xMy42LTUyLjEtMTMuNiIgY2xpcC1wYXRoPSJ1cmwoI1NWR0lEXzRfKSIvPgoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Im01Mi4xIDYuMmMtNS4yIDAtMTAuNSAwLjUtMTUuOSAxLjQgMi41IDMwLjIgMTUuMyA1NC45IDM4LjIgNzMuNSAxNC4yLTE3LjcgMjItMzkuMSAyMy40LTYzLjktMTMuNy02LjktMzAuNi0xMS00NS43LTExIiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MiIgZD0ibTUyLjEgNC4xYzE2IDAgMzMuOCA0LjQgNDcuOSAxMS45LTEuNyAzNy42LTE3LjggNjcuNS00Ny45IDg5LTMwLjEtMjEuNi00Ni4yLTUxLjUtNDcuOS04OSAxNC4xLTcuNSAzMS45LTExLjkgNDcuOS0xMS45bTAtMS45Yy0xNi44IDAtMzUuMyA0LjctNDkuOSAxMi43IDEuNSAzOS4yIDE4LjMgNzAuMyA0OS45IDkyLjUgMzEuNi0yMi4yIDQ4LjQtNTMuMyA0OS45LTkyLjUtMTQuNy04LTMzLjItMTIuNy00OS45LTEyLjciIGNsaXAtcGF0aD0idXJsKCNTVkdJRF80XykiLz4KCQk8cGF0aCBjbGFzcz0ic3QzIiBkPSJtNDYuNyAzMC4yYzAuMyAwIDAuNi0wLjEgMC43LTAuMSAwLjItMC4xIDAuNC0wLjQgMC40LTAuN3YtNmMwLTAuNC0wLjEtMC42LTAuMy0wLjctMC4xLTAuMS0wLjQtMC4xLTAuNy0wLjF2LTAuM2gzLjhjMC43IDAgMS4zIDAuMSAxLjggMC4zIDAuOSAwLjMgMS40IDAuOSAxLjQgMS43IDAgMC41LTAuMiAwLjktMC42IDEuMnMtMC44IDAuNS0xLjIgMC42di0wLjFjMC41IDAuMSAwLjkgMC4yIDEuMiAwLjQgMC43IDAuNCAxIDEgMSAxLjdzLTAuMyAxLjItMC45IDEuN2MtMC42IDAuNC0xLjUgMC42LTIuNSAwLjZoLTR2LTAuMnptNC42LTQuN2MwLjMtMC4yIDAuNC0wLjcgMC40LTEuMyAwLTAuNS0wLjEtMC45LTAuMy0xLjJzLTAuNS0wLjUtMS0wLjVjLTAuMyAwLTAuNCAwLTAuNSAwLjFzLTAuMiAwLjItMC4yIDAuNXYyLjhjMC44IDAgMS4zLTAuMSAxLjYtMC40bS0xLjUgNC4zYzAuMSAwLjIgMC4zIDAuMyAwLjYgMC4zIDAuNiAwIDEtMC4yIDEuMi0wLjVzMC40LTAuOCAwLjQtMS40YzAtMC45LTAuMy0xLjUtMC44LTEuOC0wLjMtMC4yLTAuOC0wLjMtMS41LTAuMnYzLjFjMCAwLjMgMC4xIDAuNCAwLjEgMC41IiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MyIgZD0ibTU1LjggMjUuNWMwLjUtMC42IDEuMi0wLjkgMi0wLjlzMS41IDAuMyAyIDAuOSAwLjggMS4zIDAuOCAyLjEtMC4zIDEuNS0wLjggMi4xLTEuMiAwLjktMiAwLjktMS41LTAuMy0yLTAuOS0wLjgtMS4zLTAuOC0yLjJjMC0wLjcgMC4yLTEuNCAwLjgtMm0xLjEgNGMwLjEgMC41IDAuNCAwLjggMC44IDAuOHMwLjctMC4yIDAuOC0wLjYgMC4yLTEuMSAwLjItMi0wLjEtMS42LTAuMi0yLTAuNC0wLjYtMC44LTAuNi0wLjcgMC4zLTAuOCAwLjhjLTAuMSAwLjQtMC4xIDEtMC4xIDEuOHMwIDEuNCAwLjEgMS44IiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MSIgZD0ibTY1LjcgMjVjMC40IDAuMyAwLjYgMC42IDAuNiAxIDAgMC4yLTAuMSAwLjQtMC4yIDAuNnMtMC4zIDAuMi0wLjYgMC4yYy0wLjIgMC0wLjMgMC0wLjQtMC4xLTAuMi0wLjEtMC4zLTAuNC0wLjMtMC43di0wLjItMC4yYzAtMC4yLTAuMS0wLjQtMC4yLTAuNC0wLjEtMC4xLTAuMi0wLjEtMC40LTAuMS0wLjQgMC0wLjcgMC4yLTAuOCAwLjYtMC4yIDAuNC0wLjIgMC45LTAuMiAxLjQgMCAwLjggMC4yIDEuNCAwLjUgMS45czAuNyAwLjggMS4yIDAuOGMwLjMgMCAwLjYtMC4xIDAuOC0wLjIgMC4xLTAuMSAwLjMtMC4yIDAuNS0wLjVsMC4yIDAuMmMtMC40IDAuNi0wLjkgMC45LTEuNCAxLjItMC4zIDAuMS0wLjYgMC4yLTAuOSAwLjItMC44IDAtMS40LTAuMy0xLjktMC45cy0wLjgtMS4zLTAuOC0yLjFjMC0wLjkgMC4zLTEuNiAwLjgtMi4yczEuMi0wLjkgMi4xLTAuOWMwLjYgMCAxIDAuMiAxLjQgMC40IiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MSIgZD0ibTY3IDMwLjJjMC4yIDAgMC40LTAuMSAwLjUtMC4yczAuMi0wLjMgMC4yLTAuNnYtNi4zYzAtMC4yIDAtMC40LTAuMS0wLjVzLTAuMy0wLjItMC41LTAuMnYtMC4zaDIuNHYzLjVjMC4zLTAuMyAwLjUtMC41IDAuOC0wLjdzMC42LTAuMyAwLjktMC4zYzAuNSAwIDAuOSAwLjEgMS4yIDAuNHMwLjUgMC43IDAuNSAxLjR2M2MwIDAuMyAwIDAuNSAwLjEgMC41IDAuMSAwLjEgMC4zIDAuMiAwLjUgMC4ydjAuM2gtMi45di0wLjNjMC4yIDAgMC40LTAuMSAwLjUtMC4yczAuMS0wLjIgMC4xLTAuNXYtM2MwLTAuMyAwLTAuNS0wLjEtMC42LTAuMS0wLjMtMC4zLTAuNC0wLjYtMC40LTAuMiAwLTAuNCAwLjEtMC43IDAuMy0wLjIgMC4yLTAuMyAwLjMtMC4zIDAuNHYzLjNjMCAwLjMgMCAwLjQgMC4xIDAuNXMwLjIgMC4xIDAuNSAwLjJ2MC4zaC0zdi0wLjJ6IiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MSIgZD0ibTc2IDI0Ljh2NC4yYzAgMC4yIDAgMC40IDAuMSAwLjUgMC4xIDAuMiAwLjMgMC4zIDAuNiAwLjMgMC4yIDAgMC40LTAuMSAwLjYtMC4yIDAuMS0wLjEgMC4yLTAuMiAwLjQtMC4zdi0zLjVjMC0wLjMtMC4xLTAuNC0wLjItMC41cy0wLjMtMC4yLTAuNi0wLjJ2LTAuM2gyLjV2NC41YzAgMC4zIDAgMC40IDAuMSAwLjVzMC4zIDAuMiAwLjYgMC4ydjAuM2MtMC44IDAuMS0xLjIgMC4xLTEuNCAwLjItMC4yIDAtMC41IDAuMS0xIDAuM3YtMC44Yy0wLjMgMC4zLTAuNSAwLjQtMC43IDAuNS0wLjMgMC4yLTAuNyAwLjMtMS4xIDAuM3MtMC44LTAuMS0xLjEtMC40LTAuNS0wLjctMC41LTEuNHYtMy4xYzAtMC4zIDAtMC40LTAuMS0wLjVzLTAuMi0wLjEtMC41LTAuMnYtMC4zaDIuM3oiIGNsaXAtcGF0aD0idXJsKCNTVkdJRF80XykiLz4KCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJtODAuOSAzMC4yYzAuMiAwIDAuNC0wLjEgMC41LTAuMSAwLjEtMC4xIDAuMi0wLjMgMC4yLTAuNnYtMy42YzAtMC4zIDAtMC40LTAuMS0wLjVzLTAuMy0wLjItMC41LTAuMnYtMC4zaDIuM3YwLjljMC4yLTAuMyAwLjQtMC41IDAuNi0wLjYgMC40LTAuMyAwLjgtMC40IDEuMi0wLjQgMC41IDAgMC45IDAuMSAxLjIgMC40IDAuMiAwLjEgMC4zIDAuNCAwLjQgMC43aDAuMWMwLjItMC4zIDAuNS0wLjUgMC43LTAuNiAwLjMtMC4yIDAuNy0wLjQgMS4xLTAuNHMwLjggMC4xIDEuMSAwLjQgMC41IDAuNyAwLjUgMS4zdjMuMWMwIDAuMyAwIDAuNSAwLjEgMC41IDAuMSAwLjEgMC4zIDAuMSAwLjUgMC4ydjAuM2gtMi45di0wLjNjMC4yIDAgMC40LTAuMSAwLjUtMC4yczAuMS0wLjMgMC4xLTAuNXYtM2MwLTAuMyAwLTAuNi0wLjEtMC43LTAuMS0wLjItMC4zLTAuMy0wLjUtMC4zcy0wLjQgMC4xLTAuNyAwLjNjLTAuMiAwLjItMC40IDAuMy0wLjQgMC40djMuM2MwIDAuMyAwIDAuNCAwLjEgMC41czAuMiAwLjEgMC41IDAuMnYwLjNoLTIuOXYtMC4zYzAuMiAwIDAuNC0wLjEgMC41LTAuMnMwLjEtMC4zIDAuMS0wLjV2LTNjMC0wLjMgMC0wLjYtMC4xLTAuNy0wLjEtMC4yLTAuMy0wLjMtMC41LTAuMy0wLjMgMC0wLjUgMC4xLTAuNyAwLjNzLTAuMyAwLjMtMC4zIDAuNHYzLjNjMCAwLjMgMCAwLjQgMC4xIDAuNXMwLjIgMC4xIDAuNSAwLjJ2MC4zaC0zdi0wLjV6IiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MyIgZD0ibTU3IDQ1LjNjMC42IDAgMS4xLTAuMSAxLjItMC4zIDAuMi0wLjIgMC4zLTAuNSAwLjMtMXYtNC45YzAtMC4zIDAtMC41LTAuMS0wLjctMC4xLTAuMS0wLjItMC4yLTAuNC0wLjItMC4xIDAtMC4zIDAtMC41IDAuMS0wLjEgMC0wLjMgMC4xLTAuNiAwLjJ2LTAuM2wzLjItMS40aDAuMnY3LjJjMCAwLjUgMC4xIDAuOCAwLjIgMC45czAuNSAwLjIgMS4xIDAuMnYwLjNoLTQuNnoiIGNsaXAtcGF0aD0idXJsKCNTVkdJRF80XykiLz4KCQk8cGF0aCBjbGFzcz0ic3QzIiBkPSJtNjUuOSAzOS42YzAuMS0wLjIgMC4xLTAuNSAwLjEtMC44IDAtMC41LTAuMS0wLjgtMC4zLTEuMXMtMC41LTAuNC0wLjktMC40Yy0wLjMgMC0wLjUgMC4xLTAuNyAwLjNzLTAuMyAwLjQtMC4zIDAuN2MwIDAuNSAwLjIgMC45IDAuNyAxLjMgMC4zIDAuMiAwLjYgMC41IDAuOSAwLjYgMC4zLTAuMiAwLjQtMC40IDAuNS0wLjZtLTIuMSA1YzAuMiAwLjUgMC42IDAuOCAxLjEgMC44IDAuMyAwIDAuNS0wLjEgMC44LTAuMyAwLjItMC4yIDAuMy0wLjYgMC4zLTEuMXMtMC4yLTAuOS0wLjUtMS4zYy0wLjItMC4yLTAuNi0wLjUtMS4yLTAuOS0wLjIgMC40LTAuNCAwLjYtMC41IDAuOC0wLjEgMC4zLTAuMiAwLjYtMC4yIDFzMC4xIDAuNyAwLjIgMW0tMS0yLjVjMC4zLTAuMiAwLjYtMC40IDEuMS0wLjZ2LTAuMWMtMC4xIDAtMC4zLTAuMi0wLjYtMC40cy0wLjUtMC41LTAuNy0wLjctMC4zLTAuNS0wLjMtMC43Yy0wLjEtMC4yLTAuMS0wLjQtMC4xLTAuNiAwLTAuNiAwLjMtMS4xIDAuOC0xLjYgMC41LTAuNCAxLjItMC42IDIuMS0wLjYgMC44IDAgMS40IDAuMiAxLjggMC41IDAuNCAwLjQgMC42IDAuOCAwLjYgMS4zcy0wLjIgMC45LTAuNyAxLjNjLTAuMiAwLjItMC42IDAuNC0xIDAuNXYwLjFjMC42IDAuNCAxIDAuOCAxLjIgMS4xIDAuNCAwLjUgMC42IDEgMC42IDEuNiAwIDAuOC0wLjMgMS40LTAuOCAxLjktMC42IDAuNS0xLjMgMC43LTIuMiAwLjctMC42IDAtMS4zLTAuMi0xLjgtMC41LTAuNi0wLjQtMC44LTAuOS0wLjgtMS42IDAuMS0wLjcgMC4zLTEuMiAwLjgtMS42IiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MyIgZD0ibTcxLjUgNDIuNHYtMy42aC0wLjFsLTIuNCAzLjR2MC4xaDIuNXptLTMtMC4zYzAtMC4xIDAuMi0wLjIgMC4zLTAuNWwxLjMtMS45IDEuNy0yLjMgMC41LTAuN2gxdjUuNWgwLjh2MS40aC0wLjh2MS44aC0xLjh2LTEuOGgtMy4ydi0xLjRjMC4xIDAuMSAwLjEgMCAwLjItMC4xIiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MyIgZD0ibTc4LjYgMzkuNmMwLjEtMC4yIDAuMS0wLjUgMC4xLTAuOCAwLTAuNS0wLjEtMC44LTAuMy0xLjFzLTAuNS0wLjQtMC45LTAuNGMtMC4zIDAtMC41IDAuMS0wLjcgMC4zcy0wLjMgMC40LTAuMyAwLjdjMCAwLjUgMC4yIDAuOSAwLjcgMS4zIDAuMyAwLjIgMC42IDAuNSAwLjkgMC42IDAuMy0wLjIgMC40LTAuNCAwLjUtMC42bS0yLjEgNWMwLjIgMC41IDAuNiAwLjggMS4xIDAuOCAwLjMgMCAwLjUtMC4xIDAuOC0wLjMgMC4yLTAuMiAwLjMtMC42IDAuMy0xLjFzLTAuMi0wLjktMC41LTEuM2MtMC4yLTAuMi0wLjYtMC41LTEuMi0wLjktMC4yIDAuNC0wLjQgMC42LTAuNSAwLjgtMC4xIDAuMy0wLjIgMC42LTAuMiAxczAuMSAwLjcgMC4yIDFtLTEtMi41YzAuMy0wLjIgMC42LTAuNCAxLjEtMC42di0wLjFjLTAuMSAwLTAuMy0wLjItMC42LTAuNHMtMC41LTAuNS0wLjctMC43LTAuMy0wLjUtMC4zLTAuN2MtMC4xLTAuMi0wLjEtMC40LTAuMS0wLjYgMC0wLjYgMC4zLTEuMSAwLjgtMS42IDAuNS0wLjQgMS4yLTAuNiAyLjEtMC42IDAuOCAwIDEuNCAwLjIgMS44IDAuNSAwLjQgMC40IDAuNiAwLjggMC42IDEuM3MtMC4yIDAuOS0wLjcgMS4zYy0wLjIgMC4yLTAuNiAwLjQtMSAwLjV2MC4xYzAuNiAwLjQgMSAwLjggMS4yIDEuMSAwLjQgMC41IDAuNiAxIDAuNiAxLjYgMCAwLjgtMC4zIDEuNC0wLjggMS45LTAuNiAwLjUtMS4zIDAuNy0yLjIgMC43LTAuNiAwLTEuMy0wLjItMS44LTAuNS0wLjYtMC40LTAuOC0wLjktMC44LTEuNiAwLjEtMC43IDAuMy0xLjIgMC44LTEuNiIgY2xpcC1wYXRoPSJ1cmwoI1NWR0lEXzRfKSIvPgoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Im0yMC44IDIwLjhoLTEzdjAuNXMwIDAuMyAwLjQgMC4zIDEuOCAwLjMgMi40IDEuNyAxMC43IDI0LjIgMTAuNyAyNC4yIDAuMiAwLjEgMC41IDAuMSAwLjQtMC4xIDAuNC0wLjFsOS4yLTIzLjFzMC43LTEuNCAxLjQtMi4yYzAuNS0wLjYgMS0wLjUgMS40LTAuNnMwLjUtMC4zIDAuNS0wLjR2LTAuNGgtOC4xdjAuM2MwIDAuMiAwLjMgMC40IDAuNCAwLjQgMC43IDAgMi41IDAuMSAyLjkgMS4yIDAuMyAxLjEtMC42IDIuOS0wLjYgMi45bC01LjMgMTMtNi4zLTE0LjNzLTAuNi0xLjUtMC4xLTIuMiAxLjYtMC43IDIuMi0wLjdjMC41IDAgMC45LTAuMiAxLTAuM3YtMC4zIiBjbGlwLXBhdGg9InVybCgjU1ZHSURfNF8pIi8+CgkJPHBhdGggY2xhc3M9InN0MiIgZD0ibTUzLjUgNjVoLTEzLjNzMCAwLjcgMC42IDAuOGMwLjMgMCAyLjQgMC4zIDIuNiAxLjMgMCAwLjIgMC4xIDE4LjkgMC4xIDE4LjlzMCAzLTAuNSAzLjVjLTAuNSAwLjQtMi4xIDAuOS0yLjUgMS0wLjEgMC0wLjEgMC4xLTAuMSAwLjF2MC40YzAgMC4xIDAuMSAwLjEgMC4xIDAuMWgyMS45bDEuNi04LjVjMC0wLjEtMC4xLTAuMi0wLjEtMC4xbC0wLjcgMC4xcy0wLjEgMC0wLjEgMC4xYy0wLjEgMC41LTEuMSAzLjQtMy4xIDUuMS0xLjkgMS42LTMuMSAyLTQuMyAyLjItMS4xIDAuMi0yLjkgMC4zLTMuOSAwLjEtMC43LTAuMi0xLjUtMC44LTEuOC0xLjEtMC4xLTAuMi0wLjEtMi4xLTAuMS0yLjF2LTE4LjJzMC0xLjcgMC42LTIuMiAxLjgtMC43IDIuNS0wLjhjMC42IDAgMC42LTAuNyAwLjYtMC43eiIgY2xpcC1wYXRoPSJ1cmwoI1NWR0lEXzRfKSIvPgoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Im0zNy4yIDQ4Ljd2LTEuNGMwLTAuMS0wLjEtMC4xLTAuMS0wLjFoLTIuMnYtNS41YzAtMS40IDAuOC0yLjEgMS41LTIuMyAwLjQtMC4xIDEgMCAxLjMgMC4yczAuMiAwLjUgMC4xIDAuNy0wLjYgMC41LTAuNyAyIDAuOSAxLjkgMi4zIDEuOSAyLTEgMi0xLjdjMC0wLjQgMC0xLjQtMC41LTIuMyAwIDAgMC0wLjEtMC4xLTAuMSAwIDAgMC0wLjEtMC4xLTAuMS0wLjktMS40LTIuOS0xLjctNC4yLTEuOGgtMC43LTAuM2MtMS4xIDAuMS0yLjIgMC40LTMuNCAxLjItMi40IDEuNS0yLjQgNC42LTIuNCA0LjZ2My4yaC0xLjdjLTAuMSAwLTAuMSAwLjEtMC4xIDAuMXYxLjRjMCAwLjEgMC4xIDAuMSAwLjEgMC4xaDEuOXYzMi40YzEuNiAyIDMuMyA0IDUuMSA1Ljl2LTM4LjNoMi4yYy0wLjEgMCAwIDAgMC0wLjEiIGNsaXAtcGF0aD0idXJsKCNTVkdJRF80XykiLz4KCTwvZz48L2c+CjwvZz4KPC9zdmc+Cg==" width="48" height="48" alt=""><strong>VfL Bochum</strong></div>
+            <span aria-hidden="true">–</span>
+            <div><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAxMy4wLjIsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDE0OTQ4KSAgLS0+DQo8IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDEuMSBUaW55Ly9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLXRpbnkuZHRkIj4NCjxzdmcgdmVyc2lvbj0iMS4xIiBiYXNlUHJvZmlsZT0idGlueSIgaWQ9IkViZW5lXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiDQoJIHg9IjBweCIgeT0iMHB4IiB3aWR0aD0iNDU4Ljc2NnB4IiBoZWlnaHQ9IjU2NnB4IiB2aWV3Qm94PSIwIDAgNDU4Ljc2NiA1NjYiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHBhdGggZmlsbD0iI0IxQjNCNCIgZD0iTTIyOS4zNzksNTY2YzEyNi40ODcsMCwyMjkuMzg3LTEwMi45MDQsMjI5LjM4Ny0yMjkuMzkxVjE5LjM4NGMtMC4wMTgtNy43Ni02LjEwMS0xNC4wNzctMTMuNzQ3LTE0LjUxNQ0KCUMzNzQuNzMyLDEuNjQ1LDMwMi4yMzIsMCwyMjkuMzc5LDBDMTU2LjUyNywwLDg0LjAyMywxLjY0NSwxMy43NDQsNC44NjlDNi4wOSw1LjMwNywwLjAxNCwxMS42MjQsMCwxOS4zODR2MzE3LjIyNg0KCUMwLDQ2My4wOTYsMTAyLjg5Niw1NjYsMjI5LjM3OSw1NjYiLz4NCjxwYXRoIGZpbGw9IiMwMDNCNzkiIGQ9Ik0yMjkuMzc5LDU1NC4xMTRjMTE5LjkzLDAsMjE3LjUwMS05Ny41NjgsMjE3LjUwMS0yMTcuNTA1VjE5LjM3N2wtMC4wMjQsMC4wNTUNCgljMC0xLjQ4OC0xLjE4OS0yLjY5My0yLjY5MS0yLjY5M2MtNjkuOTg3LTMuMjA5LTE0Mi4yMS00Ljg1NS0yMTQuNzg1LTQuODU1Yy03Mi41NzUsMC0xNDQuODAxLDEuNjQ2LTIxNC43OTUsNC44NTUNCgljLTEuNDg4LDAtMi42NzcsMS4yMDUtMi42NzcsMi42OTNsLTAuMDMyLTAuMDU1djMxNy4yMzJDMTEuODc1LDQ1Ni41NDYsMTA5LjQ1LDU1NC4xMTQsMjI5LjM3OSw1NTQuMTE0Ii8+DQo8Y2lyY2xlIGZpbGw9IiNGRkZGRkYiIGN4PSIyMjkuMzc4IiBjeT0iMzM3LjY4NyIgcj0iMTkwLjAyMSIvPg0KPHBhdGggZmlsbD0iI0UyMDAxQSIgZD0iTTI4NC41NTUsNTE0LjU5OWMtNS43MzQsMS4wOTItMTEuODI1LTEuNTE5LTE0LjkxNS02Ljg2M2MtMS4zMDYtMi4yNjMtMS45LTQuNzM5LTEuODc2LTcuMTY2bDAuMDIxLTEuNjE1DQoJbC0wLjAyMS0wLjAxMWMwLjAwOC0wLjEwNCwwLTAuMjA4LTAuMDY3LTAuMzIyYy0wLjE3OC0wLjI3OS0wLjU0MS0wLjM4My0wLjgyOS0wLjIxOWMtMC4wODYsMC4wNDctMC4xNDMsMC4xMTEtMC4xODYsMC4xNzYNCglsLTAuMDE0LTAuMDA3bC0wLjU4OCwwLjgwOWMtMy4xMzYsMy44NjYtMTEuMDAzLDcuOTktMjMuOTk2LDEwLjQ1Yy0wLjMwMiwwLjA1NC0wLjYwOCwwLjExMS0wLjkxOCwwLjE2NA0KCWMtMC4wNDMsMC4wMTEtMC4wODksMC4wMTgtMC4xMjgsMC4wMjhjLTEuMzYsMC4yMjctMi43NjYsMC40NTItNC4yMTksMC42NjNjLTAuMjkyLDAuMDQ2LTAuNTc2LDAuMDg2LTAuODc5LDAuMTI5DQoJYy01LjQxMSwwLjc1MS0xMS4yOTIsMS4zMDYtMTcuMjU0LDEuMzg5Yy01Ni44NjIsMC43NjYtOTYuMjg2LTIyLjM2LTEyMC4zODktNDMuNDg5Yy0xMS40MDUtMTEuNDE2LTIxLjMzNy0yNC4zMTQtMjkuNDkyLTM4LjM2OQ0KCWMtMTYuMTc5LTI4LjE1Mi0yNC43NTQtNjAuMTg3LTI0LjgwNC05Mi42NjRjMC4wMTgtMTMuNzE5LDEuNTY2LTI3LjM1Nyw0LjU2My00MC42NzZjMS45NC01LjUxMyw3LjIzNy05LjQ3OSwxMy40MDItOS40NzkNCgljMi42MjQsMCw1LjA2OSwwLjcyNCw3LjE2MiwxLjk2M2wxLjM5MiwwLjgyM2wwLjAwNy0wLjAxNWMwLjA5NiwwLjA1OCwwLjE5NiwwLjEwNywwLjMxMywwLjEwN2MwLjMzNSwwLDAuNjA1LTAuMjc4LDAuNjA1LTAuNjE1DQoJYzAtMC4wOS0wLjAzMi0wLjE3OS0wLjA1LTAuMjQ4bDAuMDEtMC4wMTFsLTAuNDEzLTAuOTA1Yy0xLjc4NC00LjY1LTEuNDE3LTEzLjUyNSwyLjkzNy0yNi4wMDdjMC4xMTgtMC4yOTMsMC4yMTQtMC41ODMsMC4zMjQtMC44OA0KCWMwLjAxOC0wLjA0MiwwLjAyNS0wLjA4OCwwLjA1My0wLjEzYzAuNDc3LTEuMjk0LDAuOTgyLTIuNjIzLDEuNTEzLTMuOTdjMC4xMjEtMC4yODMsMC4yMjgtMC41NTIsMC4zMzgtMC44MzYNCgljMi4wNTQtNS4wNjQsNC41MTQtMTAuNDM0LDcuNDE4LTE1LjYzOWMyNy43NzYtNDkuNjE0LDY3LjUxNy03Mi4yMTEsOTcuODU2LTgyLjUwM2MxNS41OTktNC4xNzYsMzEuNzM4LTYuMzMyLDQ3Ljk5NS02LjM1OA0KCWMzMi40NTQsMC4wNjYsNjQuNDc0LDguNjQ2LDkyLjYxMiwyNC44MjdjMTEuODc1LDYuODg0LDIyLjkyNSwxNS4wNTUsMzIuOTYsMjQuMzE4YzMuODE5LDQuNDI1LDQuNjAzLDEwLjk5OCwxLjUwOSwxNi4zNDINCgljLTEuMzEzLDIuMjctMy4xNSw0LjAyMi01LjI3NSw1LjIxMmwtMS40MDIsMC44bDAuMDE0LDAuMDExYy0wLjEwMywwLjA0OC0wLjE4MiwwLjExMy0wLjI0MSwwLjIyDQoJYy0wLjE3OSwwLjI4Ny0wLjA3NSwwLjY1OSwwLjIxMywwLjgzNmMwLjA4NiwwLjA0MiwwLjE2NCwwLjA2MywwLjIzOCwwLjA3M2wwLjAwOCwwLjAxNGwwLjk3OSwwLjA5MQ0KCWM0LjkyMywwLjc4OCwxMi40NDEsNS41MzcsMjEuMDYsMTUuNTU1YzAuMjA2LDAuMjM1LDAuMzk1LDAuNDgsMC42MDgsMC43MjZjMC4wMzIsMC4wMjgsMC4wNTcsMC4wNjYsMC4wODYsMC4xDQoJYzAuODc5LDEuMDU0LDEuNzcyLDIuMTY5LDIuNjc3LDMuMzA2YzAuMTgyLDAuMjQyLDAuMzYyLDAuNDY5LDAuNTU1LDAuNzA3YzMuMzY0LDQuMzA3LDYuNzgxLDkuMTIyLDkuODI1LDE0LjI0MQ0KCWMyOS4wODYsNDguODYzLDI4Ljc3Niw5NC41NzUsMjIuNTQ3LDEyNS45OTdjLTQuMTkzLDE1LjYwMS0xMC4zOTcsMzAuNjQ3LTE4LjQ5Miw0NC43M2MtMTYuMjkzLDI4LjA4Mi0zOS43MzcsNTEuNTM4LTY3LjgyMyw2Ny44MTkNCglDMzEwLjE3OCw1MDUuMDY1LDI5Ny41OTUsNTEwLjU0MiwyODQuNTU1LDUxNC41OTkiLz4NCjxwb2x5Z29uIGZpbGw9IiNGRkZGRkYiIHBvaW50cz0iNjEuNTQsNjkuNTI0IDYwLjUxOSw0Mi45NzYgNTQuOTM0LDQ1LjQ0NCA1My43NywzOS41MDUgNjIuMTQyLDM2LjM4NSA2Ni43MzcsMzYuMjA0IDY4LjAwOCw2OS4yNzUgDQoJIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNODIuOTcsNjUuMzEzYzAuMDgyLDIuMjA4LTEuNjM4LDQuMDgtMy44MjMsNC4xNTZjLTIuMjA3LDAuMDczLTQuMDgzLTEuNjY5LTQuMTU0LTMuODc4DQoJYy0wLjA5Mi0yLjIwNiwxLjY2Ni00LjA4LDMuODctNC4xNTZDODEuMDcyLDYxLjM1OCw4Mi44OTgsNjMuMTE4LDgyLjk3LDY1LjMxMyIvPg0KPHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSIxMDUuNTk1LDQwLjM0IDEwNS44NTUsNDguODcxIDExNi41Myw0OC41NzkgMTE2LjY4LDUzLjgxNyAxMDUuOTgzLDU0LjEwOSAxMDYuMzc1LDY4LjAyOSANCgk5OS45OTksNjguMjEgOTkuMDgxLDM1LjEzMiAxMTYuNzc2LDM0LjYzMiAxMTYuOTM2LDQwLjAzICIvPg0KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTEzNS42ODgsNjcuNzUxYy03Ljc0NiwwLjE2Ni0xMS40OTQtMy4zODUtMTEuNjE1LTkuMTcxbC0wLjM0NS0xNi41MTZsNi4zMTgtMC4xMzVsMC4zMjQsMTUuMDkxDQoJYzAuMDgyLDMuOTMsMS45NzIsNS41NTIsNS41NTcsNS40NzljMy44NjItMC4wODMsNS4zNS0yLjI3NCw1LjI3Mi01Ljk0OGwtMC4zMS0xNC44NTFsNi4yMTItMC4xMzVsMC4zMjgsMTUuNjM0DQoJQzE0Ny41NTcsNjIuODkzLDE0NC4wODYsNjcuNTcsMTM1LjY4OCw2Ny43NTEiLz4NCjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0xNjAuNDg1LDY3LjM5Yy0xLjYxNiwwLjAyNy0zLjU4MS0wLjE5Mi01LjAwNS0wLjUxNmwwLjE1My01LjU5MmMxLjQ4NCwwLjU2NiwzLjM5OSwwLjg3OSw1LjQwMywwLjg1Ng0KCWMyLjExMS0wLjAzNiwzLjg3LTEuMDQxLDMuODM0LTIuOTZjLTAuMDYxLTMuODYyLTEwLjI3My0xLjU1Ni0xMC4zOTUtOS44ODljLTAuMDcxLTUuMDAxLDMuNjQ5LTguMzg3LDEwLjY1MS04LjQ5Nw0KCWMxLjM4NS0wLjAyMSwzLjI1MywwLjE0OSw0LjY3LDAuMzJsLTAuMTA3LDUuM2MtMS4zODgtMC4zNjctMy4yNTctMC41OTEtNC43MzEtMC41NjRjLTIuNjk4LDAuMDM5LTMuNzk4LDEuMDgyLTMuNzg4LDIuNjUNCgljMC4wNTQsMy42MzEsMTAuNDc3LDEuOTU4LDEwLjYwMSw5Ljc5OEMxNzEuODUyLDYzLjYzNiwxNjcuNTk0LDY3LjI4NSwxNjAuNDg1LDY3LjM5Ii8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMTgzLjM4OSw2Ny4wOTNjLTEuNjEzLDAuMDE0LTMuNTc0LTAuMjEyLTUuMDA1LTAuNTM5bDAuMTg4LTUuNTkyYzEuNDcsMC41NzEsMy4zODksMC44OTcsNS4zOSwwLjg3NA0KCWMyLjExOC0wLjAxMSwzLjg2OS0xLjAyLDMuODU1LTIuOTIyYy0wLjAzNi0zLjg4Mi0xMC4yNTktMS42MTgtMTAuMzUyLTkuOTUxYy0wLjA0My01LjAwMSwzLjcwMi04LjM3NiwxMC43MDgtOC40NDUNCgljMS4zODUtMC4wMTIsMy4yNSwwLjE2NCw0LjY2LDAuMzUzbC0wLjEzMiw1LjI5N2MtMS4zODUtMC4zODMtMy4yNS0wLjYwOS00LjcyNC0wLjU5OGMtMi43MDIsMC4wMy0zLjgwMiwxLjA3MS0zLjc5OCwyLjY0DQoJYzAuMDM2LDMuNjMxLDEwLjQ2NiwyLjAwNywxMC41NDQsOS44NDZDMTk0Ljc3Niw2My4zOTYsMTkwLjQ5LDY3LjAyMywxODMuMzg5LDY3LjA5MyIvPg0KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTIxMC41MjEsNTUuMjE2Yy0wLjU0MSwwLjAwNy0xLjUyLDAuMDA3LTIuMTYxLDAuMDY2bDAuMDMyLDYuNTE0YzAuNzM3LDAuMDk4LDEuNzA5LDAuMTM5LDIuNjkxLDAuMTM5DQoJYzMuMDkzLTAuMDE2LDQuNTA2LTEuNDQzLDQuNDkyLTMuNTQzQzIxNS41NzUsNTYuMTM4LDIxMy42OTksNTUuMjA5LDIxMC41MjEsNTUuMjE2IE0yMTAuOTY5LDQ1LjExOQ0KCWMtMC43OTEsMC4wMDQtMS44MTIsMC4wNTUtMi42NDgsMC4wNTVsMC4wMzIsNi4wODdjMC43MywwLjA0NCwxLjQ2MywwLjA0MSwxLjgxOSwwLjA0MWMyLjk4My0wLjAxMiw0Ljk4Ny0xLjA5OCw0Ljk2OS0zLjMwNw0KCUMyMTUuMTM4LDQ2LjI3NywyMTQuMTU5LDQ1LjEwNCwyMTAuOTY5LDQ1LjExOSBNMjExLjI1LDY2LjQ0N2MtMS44NTUsMC4wMDctNS4yMDEtMC4wOC05LjExMy0wLjA2M2wtMC4xMDQtMjUuNDk2DQoJYzIuNTk1LDAsNi43Ni0wLjE2NiwxMC4xNDUtMC4xODdjNi44NjMtMC4wMjUsOS42NzIsMi4zMTUsOS42ODMsNi4zMjhjMC4wMDcsMi40NTgtMS4zNTMsNC42MjItMy44OTgsNS42MXYwLjA1NQ0KCWMyLjg0NCwwLjc3Miw0LjI3NSwyLjkyNCw0LjI5LDUuNjY2QzIyMi4yNiw2Mi4xODksMjE5LjY0NCw2Ni40MTUsMjExLjI1LDY2LjQ0NyIvPg0KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTI0MC40NDcsNTEuMjcxYy0wLjQ0MS0xLjE3Ni0wLjkyNi0yLjY1My0xLjIxOC0zLjc4NGgtMC4wNDZjLTAuMzAzLDEuMTMtMC42OTgsMi40NTEtMS4xMzYsMy42MjcNCglsLTIuMjY1LDYuMThsNi44NjcsMC4wMTFMMjQwLjQ0Nyw1MS4yNzF6IE0yNDUuNzA0LDY2LjMzNGwtMS41NTUtNC40NjlsLTkuODQzLTAuMDE4bC0xLjYzMSw0LjQ1N2wtNi4zNzItMC4wMThsOS41MDgtMjUuNDc3DQoJbDcuNSwwLjAyM2w5LjM1NCwyNS41MTJMMjQ1LjcwNCw2Ni4zMzR6Ii8+DQo8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjI1OC41MjMsNjYuMzk3IDI1OC43MTksNDAuOTAyIDI2NS4wNDQsNDAuOTQ5IDI2NC44ODQsNjAuODU0IDI3My4xODYsNjAuOTIgMjczLjEyOSw2Ni41MDkgIi8+DQo8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjI3OS4yMDgsNjYuNTcxIDI3OS41MjEsNDEuMDg0IDI4NS44NDgsNDEuMTY0IDI4NS42MDIsNjEuMDY2IDI5My44ODIsNjEuMTY5IDI5My44MDcsNjYuNzU2ICIvPg0KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTMxMy4yMDMsNjcuNTIxYy0xMS41NTgtMC4yMDMtMTUuMTQ2LTcuOTcyLTE1LjAwNC0xNi4xOThjMC4xOTItMTAuNTAxLDUuODItMTcuNzQ5LDE2Ljg5OC0xNy41NTENCgljMi4zNDksMC4wNDYsNC44MzQsMC4zOSw3LjAwMSwxLjAxNmwtMC44MDEsNS43NzRjLTIuMTQ5LTAuNjc1LTQuMzkzLTEuMDY0LTYuNjQ2LTEuMTA0Yy02LjE4LTAuMTEtOS4zMDIsNC40OS05LjQyMywxMC45MDkNCgljLTAuMTI4LDcuMjAzLDIuNzkxLDExLjI4Niw5LjQ2MiwxMS4zOThjMi4wMDEsMC4wMzgsNC43MDktMC40OTgsNi40NDYtMS4yNTZsMC42Miw1LjcwMQ0KCUMzMTkuMjk4LDY3LjA1MiwzMTYuMzAxLDY3LjU4MSwzMTMuMjAzLDY3LjUyMSIvPg0KPHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSIzMjguODU1LDY3LjQwNiAzMjkuNDU3LDQxLjkxOCAzMzUuNzc1LDQyLjA3MiAzMzUuMzE2LDYxLjk2MyAzNDMuNTg1LDYyLjE2MSAzNDMuNDU3LDY3Ljc1MSAiLz4NCjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0zNjAuMjUyLDY4LjY2M2MtNy43MzEtMC4yMjYtMTEuMzEzLTMuOTYyLTExLjEyLTkuNzQzbDAuNDgzLTE2LjUxMmw2LjMxOCwwLjE3OGwtMC40NTUsMTUuMTAyDQoJYy0wLjExLDMuOTE3LDEuNzA4LDUuNjM1LDUuMjc5LDUuNzQ0YzMuODY5LDAuMTE0LDUuNDU3LTEuOTk3LDUuNTYzLTUuNjdsMC40NDEtMTQuODUxbDYuMjIzLDAuMTgzbC0wLjQ2LDE1LjYzNg0KCUMzNzIuMzUyLDY0LjQxMiwzNjguNjQ2LDY4LjkxNiwzNjAuMjUyLDY4LjY2MyIvPg0KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTM5MC43ODcsNDcuOTk1Yy0wLjc5OC0wLjAyOC0xLjgxMy0wLjAxNC0yLjY1Mi0wLjA0OGwtMC4yMjgsNi4wNzNjMC43MjksMC4wNzgsMS40NjcsMC4xMDYsMS44MTIsMC4xMjENCgljMy4wMDEsMC4xMSw1LjA0MS0wLjg5Nyw1LjEwOC0zLjEwMkMzOTQuOTAyLDQ5LjMyMywzOTMuOTc3LDQ4LjExNiwzOTAuNzg3LDQ3Ljk5NSBNMzg5LjkxOCw1OC4wNzgNCgljLTAuNTQ0LTAuMDI5LTEuNTI2LTAuMDU5LTIuMTUzLTAuMDM4bC0wLjI1Myw2LjUxOGMwLjczMywwLjEyMSwxLjcyLDAuMjA4LDIuNjkxLDAuMjQxYzMuMDk0LDAuMTI1LDQuNTctMS4yNTMsNC42MzktMy4zNTcNCglDMzk0LjkzNCw1OS4xODgsMzkzLjEwNyw1OC4xODcsMzg5LjkxOCw1OC4wNzggTTM5MC4xOTIsNjkuMzE2Yy0xLjg1OC0wLjA3My01LjE5LTAuMjkyLTkuMTEyLTAuNDM1bDAuOTM5LTI1LjQ3OA0KCWMyLjYwMiwwLjEwMSw2Ljc2NywwLjEwNCwxMC4xNDUsMC4yMjZjNi44NiwwLjI1MSw5LjU2OSwyLjcxMSw5LjQyNyw2LjcyNWMtMC4xMDQsMi40NTMtMS41NDUsNC41NTYtNC4xMjIsNS40NDJsLTAuMDExLDAuMDU2DQoJYzIuODE1LDAuODg0LDQuMTU0LDMuMDkzLDQuMDU1LDUuODM5QzQwMS4zNyw2NS41MTEsMzk4LjU3Miw2OS42MjIsMzkwLjE5Miw2OS4zMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiNGRkZGRkYiIHBvaW50cz0iNTcuMzIyLDEyMi4zMzQgNTYuNzIxLDEwNy45NzYgNDIuNzIsMTA4LjU2IDQzLjMyMiwxMjIuOTExIDM2LjkzNiwxMjMuMTY4IDM1LjU4Myw5MC4xMTUgDQoJNDEuOTM0LDg5Ljg0OCA0Mi40OTIsMTAzLjA2NSA1Ni41LDEwMi40OSA1NS45NjIsODkuMjY2IDYyLjMyMyw4OS4wMDYgNjMuNjgzLDEyMi4wNjMgIi8+DQo8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjcyLjE4NCwxMjEuNzcgNzEuMzA1LDk2LjI5IDg2Ljk4NSw5NS43NTQgODcuMTU2LDEwMC42OTYgNzcuODA1LDEwMS4wMjEgNzcuOTc2LDEwNi4xMTYgDQoJODYuODg5LDEwNS44MSA4Ny4wNjcsMTEwLjYxMiA3OC4xNDMsMTEwLjkyMSA3OC4zMjgsMTE2LjUwMSA4Ny42NzksMTE2LjE3NyA4Ny44NjEsMTIxLjIzICIvPg0KPHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI5Ni4wNjYsMTIwLjk3OCA5NS4yOTcsOTUuNDk5IDEwMS42MzcsOTUuMzA5IDEwMi4zODEsMTIwLjc4OSAiLz4NCjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0xMjAuMzY4LDk5LjgxMmMtMC45MzMsMC4wMjUtMi4xMTEsMC4xMDItMi45OSwwLjIxNGwwLjM1NiwxNS4wNDdjMC42MDIsMC4wODUsMS43MywwLjEwNiwyLjg1OCwwLjA3OA0KCWM0LjU0OS0wLjEwNyw3Ljc3OC0yLjc4NSw3LjY1Ny03LjkzM0MxMjguMTIxLDEwMi4yMTYsMTI1LjQ2NSw5OS42ODcsMTIwLjM2OCw5OS44MTIgTTEyMC4wODYsMTIwLjQ1Ng0KCWMtMy40NDIsMC4wODctNi4xODMsMC4wNTktOC41MzYsMC4wMmwtMC42MTYtMjUuNDM5YzIuMjk2LTAuMTAzLDYuNzk5LTAuMzE1LDkuOTM1LTAuMzljOC4yODQtMC4yMDUsMTMuODYxLDMuMTk3LDE0LjA3NSwxMi4xMDgNCglDMTM1LjE2OSwxMTYuMDI0LDEyOC42NTUsMTIwLjI1LDEyMC4wODYsMTIwLjQ1NiIvPg0KPHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSIxNDIuMDExLDExOS44MTkgMTQxLjU1MSw5NC4zMjggMTU3LjIyOSw5NC4wNDIgMTU3LjMyNSw5OC45OTkgMTQ3Ljk1Niw5OS4xNjYgMTQ4LjA1MSwxMDQuMjY1IA0KCTE1Ni45NjksMTA0LjEwNCAxNTcuMDY0LDEwOC45MDUgMTQ4LjEzLDEwOS4wNjkgMTQ4LjI0NywxMTQuNjU3IDE1Ny42MDIsMTE0LjQ4NiAxNTcuNjk1LDExOS41MzEgIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMTgxLjkzNiwxMTkuMjFsLTcuODAzLTEyLjM2NWMtMC44ODYtMS40MDYtMS43ODctMy4yMDgtMi40NDUtNC42MjJoLTAuMDQ2DQoJYzAuMTAzLDEuMjI0LDAuMTcxLDIuNSwwLjE4Miw0LjUwMWwwLjE2NCwxMi42MDJsLTYuMDgzLDAuMDY5bC0wLjMwMy0yNS40ODZsOC40ODYtMC4xbDcuNTUsMTIuMDY1DQoJYzAuOTg2LDEuNTE3LDEuODksMy4xMTcsMi43MDYsNC44MzFoMC4wNDZjLTAuMTI4LTEuNTItMC4xOTYtMy42MzQtMC4yMjQtNi4yNzdsLTAuMTc0LTEwLjczNGw2LjEzNy0wLjA3N2wwLjI4NSwyNS41MDINCglMMTgxLjkzNiwxMTkuMjF6Ii8+DQo8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjIxNi43MTQsMTE4Ljk3NCAyMTYuNjcyLDEwOC42NzUgMjA1LjgzMywxMDguNzI0IDIwNS44NzIsMTE5LjAxMyAxOTkuNTYsMTE5LjA0MyAxOTkuNDU0LDkzLjU0NSANCgkyMDUuNzY1LDkzLjUyNyAyMDUuODE4LDEwMy4yNzcgMjE2LjY1LDEwMy4yMzIgMjE2LjYwNCw5My40NzIgMjIyLjkzLDkzLjQ1MSAyMjMuMDM3LDExOC45NDMgIi8+DQo8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjIzMi4yMDMsMTE4Ljk1MiAyMzIuMjYzLDkzLjQ1MSAyNDcuOTQ3LDkzLjQ4NiAyNDcuOTQ3LDk4LjQ0NSAyMzguNTc0LDk4LjQxOCAyMzguNTc0LDEwMy41MTggDQoJMjQ3LjQ4OCwxMDMuNTM1IDI0Ny40OCwxMDguMzQxIDIzOC41NTcsMTA4LjMyMyAyMzguNTQyLDExMy45MDYgMjQ3LjkwOCwxMTMuOTMxIDI0Ny44OTQsMTE4Ljk4NCAiLz4NCjxwb2x5Z29uIGZpbGw9IiNGRkZGRkYiIHBvaW50cz0iMjU2LjA2LDExOS4wMzYgMjU2LjIzNCw5My41MzggMjYyLjU2LDkzLjU3NyAyNjIuMzk5LDExOS4wNjQgIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjk4LjEyMSwxMTkuNDY1bC0xLjU1Ni0xMi4yNzVjLTAuMjcxLTIuMTYzLTAuNDg3LTQuMTI4LTAuNjA1LTUuNmgtMC4wNTcNCgljLTAuMzY2LDEuNjE4LTAuODI2LDMuMzcxLTEuMzM5LDUuMDM3bC00LjI4NSwxMi43NGwtNi41NjgtMC4wODdsLTMuNTIxLTExLjg2NWMtMC41NzItMS44MTktMS4xMjgtNC4wODMtMS41MDUtNS45NTNsLTAuMDQtMC4wMDQNCgljLTAuMTI0LDEuOTE0LTAuMzQxLDMuNzc3LTAuNjY1LDUuODI5bC0xLjY3NywxMS44OTNsLTYuMzIyLTAuMDc5bDQuMjk3LTI1LjQ0NGw3Ljk0NSwwLjEwNmw0LjAwNSwxMi45OTENCgljMC40MjcsMS40MjYsMC44MzYsMy4xMDMsMS4xNiw0LjgyNWgwLjA1YzAuMzYzLTEuODE1LDAuNzc2LTMuMTc3LDEuMjg4LTQuNjkzbDQuNDg1LTEyLjk3N2w4LjA4NCwwLjA5OGwzLjU1LDI1LjU0MQ0KCUwyOTguMTIxLDExOS40NjV6Ii8+DQo8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjMyOC4xMTEsMTIwLjAzNCAzMjguNzEzLDkzLjQ3MiAzMjIuOTY4LDk1LjYwNCAzMjIuMTc4LDg5LjU5NyAzMzAuNzE3LDg2Ljk5OSAzMzUuMzIzLDg3LjEwNCANCgkzMzQuNTc5LDEyMC4xODQgIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMzUzLjcyNCw5MS45MzhjLTIuOTMtMC4wNzYtNC42NDksMS4zOTYtNC43MSwzLjU0NmMtMC4wNTcsMi4xNjIsMS43MjMsMy41ODgsNC42NjMsNS4yNA0KCWMyLjg4OC0xLjY5Myw0LjM0My0zLjE2NSw0LjQxNC01LjAzNUMzNTguMTQ1LDkzLjc4MiwzNTYuODIsOTIuMDI4LDM1My43MjQsOTEuOTM4IE0zNTIuNzgsMTA2LjQ4NA0KCWMtMi40OTUsMS40OTUtNC41MzUsMi45Ni00LjYxMyw1LjMxMWMtMC4wNjQsMi41MDQsMS44MDEsNC4xNyw0LjkzOCw0LjI1N2MyLjgzNywwLjA3Nyw1LjA0LTEuMzI2LDUuMTA3LTMuNzgyDQoJQzM1OC4yODcsMTA5LjY3NywzNTUuNzI0LDEwOC4wODEsMzUyLjc4LDEwNi40ODQgTTM1Mi4zNzQsMTIxLjIzYy02Ljk3LTAuMTktMTAuOTM2LTMuNzg4LTEwLjc5My05LjAzNQ0KCWMwLjExNC0zLjgxMywyLjk3OS02LjQzMiw2LjIxOS04LjM0OWMtMy4zMzUtMi4wMTMtNS4yNjktNC41NjktNS4xNjUtNy44OTljMC4xNTctNS43MzUsNS4wNjMtOS4yMjcsMTEuNzI2LTkuMDM3DQoJYzYuMzY1LDAuMTc1LDEwLjI4OCwzLjc2OCwxMC4xNjMsOC40MjJjLTAuMTA2LDMuNzI0LTIuNzIzLDYuMDUyLTUuODY2LDguMDI3YzMuNTE0LDIuMTExLDYuMTk3LDQuNzM0LDYuMDgsOC42NTcNCglDMzY0LjU2MywxMTguMzQsMzU4Ljg0MiwxMjEuNDA4LDM1Mi4zNzQsMTIxLjIzIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMzg0LjEwOSw5NC41NjVoLTAuMDU0bC04Ljc2MSwxMy4zMzRjMi4xNjgtMC4wMjUsNi43NjQsMC4xMzIsOC4zMzMsMC4xODJMMzg0LjEwOSw5NC41NjV6DQoJIE0zODkuNTA5LDExMy45MzFsLTAuMjcxLDcuODg1bC02LjE3Ni0wLjIxNWwwLjI3MS03Ljg4M2wtMTMuNDE3LTAuNDY1bC0wLjcxNS01LjAyNmwxMy4yNDUtMTkuNzVsNy45MzUsMC4yNzRsLTAuNjYyLDE5LjQ0Ng0KCWw0Ljk0NCwwLjE3NWwtMC4yMSw1LjcyOEwzODkuNTA5LDExMy45MzF6Ii8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNNDExLjU1NCwxMDYuNzAzYy0zLjIzOS0wLjEzNS01LjM5MywyLjEzMi01LjUyNyw1LjExOWMtMC4xMzIsMy4zMzUsMS41NzMsNS45MDcsNC44MDYsNi4wNDINCgljMy41ODgsMC4xNDksNS41ODgtMi4yMjMsNS43MjQtNS41MDdDNDE2LjY5OCwxMDkuMDgxLDQxNC45NzksMTA2Ljg0Niw0MTEuNTU0LDEwNi43MDMgTTQxMC4xNywxMjMuMTgzDQoJYy02Ljg1Ni0wLjI4Ni0xMS4yNzEtNS4xMjctMTAuODc1LTE0LjUzNmMwLjU2My0xMy41Miw4LjMzMy0xOS42NjksMTcuODY5LTE5LjI3NmMxLjYyNywwLjA2OSwyLjkzNywwLjE3NCwzLjgyMywwLjM2MQ0KCWwtMC4yMzgsNS41NzZjLTEuMzA3LTAuMzQ1LTIuNDMyLTAuNDk1LTMuODk1LTAuNTU3Yy01LjA1MS0wLjIwNS04LjY5NiwyLjM5NC0xMC4yOTUsNy43MTljLTAuMTQ5LDAuNDM4LTAuMjc3LDEuMDE4LTAuNDkxLDEuNjU1DQoJbDAuMDQzLDAuMDQ0YzEuNjc3LTEuNzM5LDQuMDgzLTIuNzI3LDcuMjY5LTIuNTg4YzYuMzA5LDAuMjYyLDEwLjAyMSw0LjUzNCw5Ljc4MiwxMC4xNjcNCglDNDIyLjg1OSwxMTkuMDUsNDE3LjU3MywxMjMuNDg1LDQxMC4xNywxMjMuMTgzIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjMwLjgwOCw0MTUuMDgzYy00OC4zNTIsMC01My42Ny0zNC4xMTItNTMuNjctNzAuNjE3YzAtNDQuODQ1LDEwLjIwNi03OS4wODksNTkuMzIyLTc5LjA4OQ0KCWMxMC40MzQsMCwxMi44MTUsMS4yOTQsMjIuMzY5LDMuOTExbC0zLjA0LDI1LjY0MmMtOS41NDMtMi44MjItMTAuODU2LTQuMzU0LTIwLjg1Ni00LjM1NGMtMjQuNjA0LDAtMjYuNzI2LDIzLjgxMi0yNi43MjYsNDkuMTEzDQoJYzAsMjcuNDQyLDIuNDcsNDkuNzU4LDI4LjY4NCw0OS43NThjOC45MSwwLDEyLjE2Ny0yLjYwNSwxOS43NzgtNi4wODdsMy4yNTMsMjUuMjA5DQoJQzI0OS4wNTgsNDEyLjQ4NCwyNDQuNTA1LDQxNS4wODMsMjMwLjgwOCw0MTUuMDgzIi8+DQo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMzMzLjAxNyw0MTMuMTI1aDAuMjZoMC41MDZjMjIuNjExLTAuMSwyNy40MzEtMTUuODc2LDI3LjQ3OC0zNi41NzVWMjY2LjQ2NmgtMjguMjQzdjU4LjY3MUgzMDAuMnYtNTguNjcxDQoJaC0yOC4yNTR2MTQ2LjY1OUgzMDAuMnYtNjMuNjYxaDMyLjgxNlY0MTMuMTI1eiIvPg0KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTEzMC45NTUsMzAxLjUyMWMwLjAxNC02LjMzMiwxLjQ5NS0xMS4xNjMsOC40NDctMTEuMTYzaDMyLjE2NnYtMjMuODkzaC00MS4xNjENCgljLTIyLjgxMSwwLTI3LjY0OCwxNS44MTYtMjcuNzAyLDM2LjU3OXYxMTAuMDhoMjguMjV2LTYxLjcxMWgzNC4zMjJ2LTIzLjIzN2gtMzQuMzIyVjMwMS41MjF6Ii8+DQo8L3N2Zz4NCg==" width="48" height="48" alt=""><strong>1. FC Heidenheim</strong></div>
+          </div>
+          <form id="sport-form">
+            <fieldset>
+              <legend>Dein Tipp</legend>
+              <div class="sport-odds">
+                <label class="sport-boost"><input name="sport-pick" type="radio" value="vfl" required><span>Bochum gewinnt <strong>3,0</strong><small>Quotenboost</small></span></label>
+                <label><input name="sport-pick" type="radio" value="draw"><span>Unentschieden <strong>1,5</strong></span></label>
+                <label><input name="sport-pick" type="radio" value="fch"><span>Heidenheim gewinnt <strong>2,0</strong></span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Dein Einsatz</legend>
+              <div class="sport-stakes">
+                <label><input name="sport-stake" type="radio" value="1" checked><span>1 €</span></label>
+                <label><input name="sport-stake" type="radio" value="2"><span>2 €</span></label>
+                <label><input name="sport-stake" type="radio" value="3"><span>3 €</span></label>
+              </div>
+            </fieldset>
+            <output id="sport-payout" aria-live="polite">Wähle deinen Tipp.</output>
+            <button type="submit" class="sport-save">Tipp speichern</button>
+            <p class="sport-status" id="sport-status" role="status"></p>
+          </form>
+          <p class="sport-note">Unser privater Kalender-Tipp. Die mögliche Auszahlung enthält den Einsatz.</p>
+        </div>
+      </section>
       <section class="ticket" id="gift-ticket">
         <p class="ticket-label" id="gift-label">Gutschein von mir</p>
         <h3 id="gift-title"></h3>
@@ -335,7 +442,7 @@ body:has(dialog[open]){overflow:hidden}
 
 <dialog class="scratch-popup" id="scratch-popup" aria-labelledby="scratch-win-title">
   <div class="scratch-popup-content">
-    <div class="scratch-stars" aria-hidden="true">✦ <img src="./assets/Jasper_Weihnachtsmuetze.png" loading="lazy" decoding="async" alt=""> ✦</div>
+    <div class="scratch-stars" aria-hidden="true">✦ <span id="scratch-win-art"></span> ✦</div>
     <h2 id="scratch-win-title">Du hast 1€ gewonnen!</h2>
     <form method="dialog"><button class="scratch-collect" autofocus>Juhu!</button></form>
   </div>
@@ -364,11 +471,6 @@ const BONUS_DEALS = {
     title: "Douglas Newsletter",
     text: "Douglas nennt 20 % auf viele Produkte bei Newsletter-Anmeldung. Der Gutschein ist einmalig bis zu 30 Tage nach Erhalt einlösbar. Ausnahmen gelten.",
     url: "https://www.douglas.de/de/cp/newslettersubscribe/newsletter-subscribe"
-  },
-  17: {
-    title: "Rituals App",
-    text: "Rituals nennt 10 % auf die erste Bestellung in der App.",
-    url: "https://www.rituals.com/de-de/lp/promotions"
   }
 };
 
@@ -397,7 +499,7 @@ const MEDIA_GIFTS = {
     title: "Ein Reel für dich",
     src: "https://www.instagram.com/p/DgcfQKOS_Xd/"
   },
-  9: {
+  8: {
     type: "spotify",
     title: "Hals über Kopf",
     text: "frytz & Dominik Hartz",
@@ -416,21 +518,21 @@ const DAYS = [
   ["Ein Gedanke, den du schon länger mit dir herumträgst, darf heute raus. Zwischen Lichterketten und Alltag gibt es genug Platz für ein richtig gutes Gespräch.", "Spaziergang mit warmem Getränk", "Wir drehen eine Runde, die du aussuchst. Kaffee, Tee oder Kakao unterwegs spendiere ich."],
   ["Heute hast du Glück bei Entscheidungen, die sich nach einem klaren Ja anfühlen. Wenn es bei der Duftwahl zwei klare Jas sind, hilft eine zweite Schnupperrunde.", "Eine kleine Beauty-Auszeit", "Such dir eine Gesichtsmasken- oder Bade-Zeit aus. Ich organisiere die passende Kleinigkeit."],
   ["Die Sterne finden, du hast genug auf dem Schirm. Lass heute ruhig jemanden eine Entscheidung übernehmen und behalte deine Energie für den besten Teil des Tages."],
-  ["Kleine Abenteuer stehen dir heute besonders gut. Sogar eine andere Straße nach Hause kann die richtige Abzweigung sein, wenn sie an schönen Fenstern vorbeiführt.", "Eine Runde Weihnachtsmarkt", "Ein Heißgetränk und eine Leckerei deiner Wahl gehen auf mich. Der schönste Stand ist deine Entscheidung."],
-  ["Heute darfst du dein Tempo selbst bestimmen. Die Sterne haben ausdrücklich nichts dagegen, wenn dein größter Programmpunkt aus einer Extraportion Gemütlichkeit besteht.", "Ausschlafen mit Frühstück", "An einem freien Morgen lasse ich dich ausschlafen und mache in der Zwischenzeit Frühstück."],
-  ["Das Universum ist heute empfänglich für sehr konkrete Wünsche. Wer dir eine Freude machen will, darf ruhig erfahren, welche Pizza du wirklich meinst.", "Pizza nach deinen Regeln", "Du bestimmst Belag und Beilage. Ich bestelle oder backe, je nachdem, worauf du Lust hast."],
-  ["Heute kannst du mit einer spontanen Idee mehr anfangen als mit einem perfekt geplanten Tag. Wenn dabei Mehl auf dem Pulli landet, zählt das als Zeichen guter Sterne.", "Plätzchen und Küche frei", "Wir backen deine Lieblingssorte zusammen. Das Aufräumen hinterher übernehme ich."],
-  ["Für deine Löwinnen-Ausstrahlung reicht heute ein Moment, in dem du einfach du bist. Gute Laune ist willkommen. Schlechte Laune darf mit unter die Decke.", "20 Minuten Rückenmassage", "Such dir einen entspannten Abend aus. Musik, warme Decke und 20 Minuten Rückenmassage gehen auf mich."],
-  ["Heute ist ein guter Tag für Dinge, die du später gern nochmal anschauen würdest. Mach ein Foto, auch wenn der Moment für alle anderen ganz gewöhnlich aussieht.", "Ein Mini-Foto-Date", "Wir machen zusammen ein neues Foto für unseren Kalender oder den Bilderrahmen. Du wählst den Ort."],
-  ["Deine Sterne mögen heute leise Gesellschaft. Etwas zusammen machen und dabei stundenlang kaum reden müssen, kann genau die richtige Art von Nähe sein.", "Buchladen-Date", "Wir gehen zusammen stöbern. Danach spendiere ich das Getränk deiner Wahl."],
-  ["Heute ist dein Gespür für Gemütlichkeit besonders fein. Wenn das richtige Licht, ein guter Duft und leise Musik zusammenkommen, hast du deinen kleinen Glücksmoment schon gefunden.", "Ein Abend mit Kerzenlicht", "Ich mache es gemütlich, kümmere mich ums Essen und räume danach ab."],
-  ["Die Sterne geben dir heute Rückenwind für ehrliche Wünsche. Sag ruhig laut, worauf du Lust hast, selbst wenn deine Antwort einfach Sofa und Essen lautet.", "Wunschessen mit Abwasch", "Du wünschst dir ein Gericht. Ich koche es oder besorge es und mache hinterher die Küche sauber."],
-  ["Ein kleiner Tapetenwechsel steht dir heute gut. Vielleicht reicht ein neuer Tisch im Lieblingscafé, von dem aus du die Welt ein bisschen länger beobachten kannst.", "Kuchen-Date", "Du suchst das Café aus. Ein Stück Kuchen und ein Getränk gehen auf mich."],
-  ["Die Sterne würden dir heute Drei-Minuten-Tanzen verschreiben, wenn sie Formulare hätten. Leg ein Lied auf, das dich sofort in die richtige Stimmung bringt.", "Playlist für uns", "Ich stelle dir eine kleine Playlist zusammen. Einen Song darfst du mir als Startpunkt geben."],
-  ["Du musst heute keine letzte To-do-Liste gewinnen. Alles, was auch morgen noch gut genug erledigt werden kann, darf jemand anders übernehmen oder warten.", "Ich erledige deinen nächsten Gang", "Eine Abholung, ein Einkauf oder eine Retoure deiner Wahl. Sag mir, was ansteht, und ich kümmere mich darum."],
-  ["Heute ist guter Boden für kleine Komplimente. Die besten passen auf einen Zettel und sagen etwas, das nur die Person neben dir verstehen würde.", "Ein Brief zum Aufheben", "Ein handgeschriebener Brief von mir für dich. Den bekommst du auch auf Papier."],
-  ["Deine Löwin darf vor Heiligabend noch einmal tief durchatmen. Leg für einen Moment alles aus der Hand und freu dich auf einen Abend, den du genauso gestalten kannst, wie du willst.", "Ein Abend nach deinem Geschmack", "Du wählst zwischen Lichterspaziergang, Couch-Date und gemeinsam kochen. Den Rest organisiere ich."],
-  ["Heute funkelt es überall, aber vor allem da, wo du dein Herz hinlegst. Für die Sterne zählt am meisten, mit wem du einen Moment teilen willst. Frohe Weihnachten, meine Lieblingslöwin.", "Unser erstes Date im neuen Jahr", "Ein gemeinsames Date, das ich plane und ausrichte. Du suchst aus, ob du dich überraschen lassen oder mitentscheiden willst."]
+  ["Kleine Abenteuer stehen dir heute besonders gut. Sogar eine andere Straße nach Hause kann die richtige Abzweigung sein, wenn sie an schönen Fenstern vorbeiführt."],
+  ["Heute darfst du dein Tempo selbst bestimmen. Die Sterne haben ausdrücklich nichts dagegen, wenn dein größter Programmpunkt aus einer Extraportion Gemütlichkeit besteht."],
+  ["Das Universum ist heute empfänglich für sehr konkrete Wünsche. Wer dir eine Freude machen will, darf ruhig erfahren, welche Pizza du wirklich meinst."],
+  ["Heute kannst du mit einer spontanen Idee mehr anfangen als mit einem perfekt geplanten Tag. Wenn dabei Mehl auf dem Pulli landet, zählt das als Zeichen guter Sterne."],
+  ["Für deine Löwinnen-Ausstrahlung reicht heute ein Moment, in dem du einfach du bist. Gute Laune ist willkommen. Schlechte Laune darf mit unter die Decke."],
+  ["Heute ist ein guter Tag für Dinge, die du später gern nochmal anschauen würdest. Mach ein Foto, auch wenn der Moment für alle anderen ganz gewöhnlich aussieht."],
+  ["Deine Sterne mögen heute leise Gesellschaft. Etwas zusammen machen und dabei stundenlang kaum reden müssen, kann genau die richtige Art von Nähe sein."],
+  ["Heute ist dein Gespür für Gemütlichkeit besonders fein. Wenn das richtige Licht, ein guter Duft und leise Musik zusammenkommen, hast du deinen kleinen Glücksmoment schon gefunden."],
+  ["Die Sterne geben dir heute Rückenwind für ehrliche Wünsche. Sag ruhig laut, worauf du Lust hast, selbst wenn deine Antwort einfach Sofa und Essen lautet."],
+  ["Ein kleiner Tapetenwechsel steht dir heute gut. Vielleicht reicht ein neuer Tisch im Lieblingscafé, von dem aus du die Welt ein bisschen länger beobachten kannst."],
+  ["Die Sterne würden dir heute Drei-Minuten-Tanzen verschreiben, wenn sie Formulare hätten. Leg ein Lied auf, das dich sofort in die richtige Stimmung bringt."],
+  ["Du musst heute keine letzte To-do-Liste gewinnen. Alles, was auch morgen noch gut genug erledigt werden kann, darf jemand anders übernehmen oder warten."],
+  ["Heute ist guter Boden für kleine Komplimente. Die besten passen auf einen Zettel und sagen etwas, das nur die Person neben dir verstehen würde."],
+  ["Deine Löwin darf vor Heiligabend noch einmal tief durchatmen. Leg für einen Moment alles aus der Hand und freu dich auf einen Abend, den du genauso gestalten kannst, wie du willst."],
+  ["Heute funkelt es überall, aber vor allem da, wo du dein Herz hinlegst. Für die Sterne zählt am meisten, mit wem du einen Moment teilen willst. Frohe Weihnachten, meine Lieblingslöwin."]
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -768,10 +870,17 @@ function openDoor(day) {
   $("door-inspiration").hidden = !available || day !== 4;
   $("tchibo-coupon").hidden = !available || day !== 5;
   closeScratchTicket();
-  $("scratch-ticket").hidden = !available || day !== 6;
-  if (available && day === 6) openScratchTicket();
-  $("lotto-slip").hidden = !available || day !== 8;
-  if (available && day === 8) {
+  const hasScratchTicket = available && (day === 6 || day === 9);
+  $("scratch-ticket").hidden = !hasScratchTicket;
+  if (hasScratchTicket) openScratchTicket(day);
+  $("sport-ticket").hidden = !available || day !== 13;
+  if (available && day === 13) openSportTicket();
+  const hasWrapped = available && day === 24;
+  $("memory-figure").hidden = hasWrapped;
+  $("wrapped").hidden = !hasWrapped;
+  if (hasWrapped) openWrapped();
+  $("lotto-slip").hidden = !available || day !== 11;
+  if (available && day === 11) {
     lottoStatus.textContent = "";
     updateLotto();
   }
@@ -791,7 +900,7 @@ function openDoor(day) {
   renderCalendar();
   if (!dialog.open) dialog.showModal();
   if (available) {
-    loadMemory(day);
+    if (!hasWrapped) loadMemory(day);
     loadDailyHoroscope(day);
   }
   dialog.scrollTop = 0;
@@ -868,7 +977,7 @@ lottoCopy.addEventListener("click", async () => {
 
 $("lotto-form").addEventListener("submit", async event => {
   event.preventDefault();
-  if (lottoSend.disabled || activeDay !== 8 || !dialog.open) return;
+  if (lottoSend.disabled || activeDay !== 11 || !dialog.open) return;
   const mode = previewActive ? "preview" : "normal";
   const { main, euro, key } = lottoSelection();
   lottoSending = true;
@@ -881,7 +990,7 @@ $("lotto-form").addEventListener("submit", async event => {
       headers: { Accept: "application/json", "Content-Type": "application/json" },
       signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
-        _subject: mode === "preview" ? "[Test] Adventskalender – Tipp aus Türchen 8" : "Jasmines Tipp aus Türchen 8",
+        _subject: mode === "preview" ? "[Test] Adventskalender – Tipp aus Türchen 11" : "Jasmines Tipp aus Türchen 11",
         _captcha: "false",
         _template: "table",
         "5 Hauptzahlen": main,
@@ -908,7 +1017,7 @@ const scratchPortraits = {
   jasper: "./assets/Jasper_Weihnachtsmuetze.png",
   jasmine: "./assets/Jasmine_Rentiergeweih.png"
 };
-const scratchSymbols = [
+const scratchFixedSymbols = [
   ["🍬", "Zuckerstange"], ["jasper", "Jasper mit Weihnachtsmütze"], ["🎄", "Tannenbaum"],
   ["jasmine", "Jasmine mit Rentiergeweih"], ["🎄", "Tannenbaum"], ["jasper", "Jasper mit Weihnachtsmütze"],
   ["jasper", "Jasper mit Weihnachtsmütze"], ["🍬", "Zuckerstange"], ["jasmine", "Jasmine mit Rentiergeweih"]
@@ -923,7 +1032,7 @@ try {
   const saved = JSON.parse(localStorage.getItem(scratchKey));
   if (Array.isArray(saved)) {
     for (const index of saved) {
-      if (Number.isInteger(index) && index >= 0 && index < scratchSymbols.length) scratchSaved.add(index);
+      if (Number.isInteger(index) && index >= 0 && index < scratchFixedSymbols.length) scratchSaved.add(index);
     }
   }
 } catch {}
@@ -932,6 +1041,49 @@ let scratchPointer;
 let scratchLastPoint;
 let scratchWinTimer;
 const scratchCells = [];
+let scratchSymbols;
+const scratchMotifNames = Object.fromEntries([...scratchFixedSymbols, ["—", "Neutrales Feld"]]);
+const scratchRandomKey = storageKey + "/scratch-9";
+let scratchNineSaved;
+let scratchNinePreview;
+let scratchWinSymbol;
+
+function createRandomScratchTicket(random = Math.random) {
+  const motifs = ["🍬", "🎄", "jasper", "jasmine"];
+  const win = random() < 0.5;
+  const symbols = [...motifs, ...motifs, win ? motifs[Math.floor(random() * motifs.length)] : "—"];
+  for (let index = symbols.length - 1; index > 0; index--) {
+    const swap = Math.floor(random() * (index + 1));
+    [symbols[index], symbols[swap]] = [symbols[swap], symbols[index]];
+  }
+  return { symbols, revealed: [] };
+}
+
+function loadSavedScratchNine() {
+  if (scratchNineSaved) return scratchNineSaved;
+  try {
+    const saved = JSON.parse(localStorage.getItem(scratchRandomKey));
+    if (Array.isArray(saved?.symbols) && saved.symbols.length === 9 &&
+        saved.symbols.every(symbol => Object.hasOwn(scratchMotifNames, symbol)) &&
+        Array.isArray(saved.revealed)) return scratchNineSaved = saved;
+  } catch {}
+  scratchNineSaved = createRandomScratchTicket();
+  persistScratchNine();
+  return scratchNineSaved;
+}
+
+function persistScratchNine() {
+  try { localStorage.setItem(scratchRandomKey, JSON.stringify(scratchNineSaved)); } catch {}
+}
+
+$("scratch-reset").addEventListener("click", () => {
+  if (!previewActive || activeDay !== 9) return;
+  closeScratchTicket();
+  scratchNinePreview = createRandomScratchTicket();
+  openScratchTicket(9);
+  $("scratch-reset").focus();
+});
+
 
 function paintScratchCover(context) {
   const size = scratchCanvasSize;
@@ -957,15 +1109,18 @@ function paintScratchCover(context) {
 }
 
 function showScratchProgress() {
-  const won = scratchRound.size === scratchSymbols.length;
-  $("scratch-progress").textContent = won ? "Du hast 1€ gewonnen!" : scratchRound.size + " von 9 Feldern frei";
+  const complete = scratchRound.size === scratchSymbols.length;
+  const won = complete && Boolean(scratchWinSymbol);
+  $("scratch-progress").textContent = complete
+    ? (won ? "Du hast 1€ gewonnen!" : "Diesmal leider kein Gewinn.")
+    : scratchRound.size + " von 9 Feldern frei";
   for (const { tile, canvas, index } of scratchCells) {
     const uncovered = scratchRound.has(index);
     const [symbol, label] = scratchSymbols[index];
     canvas.hidden = uncovered;
     tile.setAttribute("aria-label", "Rubbelfeld " + (index + 1) + (uncovered ? ": " + label : ", verdeckt"));
     tile.setAttribute("aria-disabled", String(uncovered));
-    tile.classList.toggle("scratch-winner", won && symbol === "jasper");
+    tile.classList.toggle("scratch-winner", won && symbol === scratchWinSymbol);
   }
 }
 
@@ -973,55 +1128,73 @@ function revealScratchCell(index) {
   if (!scratchRound || scratchRound.has(index)) return;
   scratchRound.add(index);
   if (!previewActive) {
-    try { localStorage.setItem(scratchKey, JSON.stringify([...scratchSaved])); } catch {}
+    if (activeDay === 9) {
+      scratchNineSaved.revealed = [...scratchRound];
+      persistScratchNine();
+    } else {
+      try { localStorage.setItem(scratchKey, JSON.stringify([...scratchSaved])); } catch {}
+    }
   }
   showScratchProgress();
-  if (scratchRound.size !== scratchSymbols.length) return;
+  if (scratchRound.size !== scratchSymbols.length || !scratchWinSymbol) return;
+  const winningIndex = scratchSymbols.findIndex(([symbol]) => symbol === scratchWinSymbol);
+  $("scratch-win-art").replaceChildren(scratchCells[winningIndex].tile.firstElementChild.cloneNode(true));
+  const day = activeDay;
   const animated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   scratchWinTimer = setTimeout(() => {
-    if (activeDay === 6 && dialog.open) scratchPopup.showModal();
+    if (activeDay === day && dialog.open) scratchPopup.showModal();
   }, animated ? 650 : 0);
 }
 
-function openScratchTicket() {
-  scratchRound = previewActive ? scratchPreview : scratchSaved;
-  if (!scratchCells.length) {
-    for (const [index, [symbol]] of scratchSymbols.entries()) {
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "scratch-cell";
-      tile.dataset.scratchIndex = String(index);
-      const artwork = document.createElement("span");
-      artwork.className = "scratch-symbol";
-      artwork.setAttribute("aria-hidden", "true");
-      if (scratchPortraits[symbol]) {
-        artwork.classList.add("scratch-portrait");
-        const portrait = document.createElement("img");
-        portrait.alt = "";
-        portrait.decoding = "async";
-        portrait.src = scratchPortraits[symbol];
-        artwork.append(portrait);
-      } else if (symbol === "🍬") {
-        const cane = document.createElement("img");
-        cane.alt = "";
-        cane.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTE3IDQwIDMzIDE3YTggOCAwIDAgMC0xMy05bC0zIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmFmNSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3IDQwIDMzIDE3YTggOCAwIDAgMC0xMy05bC0zIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M2MzMzOSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNyIvPjwvc3ZnPg==";
-        artwork.append(cane);
-      } else {
-        artwork.textContent = symbol;
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = scratchCanvasSize;
-      canvas.setAttribute("aria-hidden", "true");
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      tile.append(artwork, canvas);
-      tile.addEventListener("click", event => {
-        if (event.detail === 0 || !context) revealScratchCell(index);
-      });
-      scratchGrid.append(tile);
-      scratchCells.push({ tile, canvas, context, index });
-    }
+function openScratchTicket(day) {
+  if (day === 9) {
+    const ticket = previewActive
+      ? (scratchNinePreview ??= createRandomScratchTicket())
+      : loadSavedScratchNine();
+    scratchSymbols = ticket.symbols.map(symbol => [symbol, scratchMotifNames[symbol]]);
+    scratchRound = new Set(ticket.revealed.filter(index => Number.isInteger(index) && index >= 0 && index < 9));
+  } else {
+    scratchSymbols = scratchFixedSymbols;
+    scratchRound = previewActive ? scratchPreview : scratchSaved;
   }
-  for (const { context, index } of scratchCells) {
+  scratchWinSymbol = Object.keys(scratchMotifNames).find(symbol =>
+    symbol !== "—" && scratchSymbols.filter(([choice]) => choice === symbol).length >= 3);
+  $("scratch-reset").hidden = !previewActive || day !== 9;
+  scratchGrid.replaceChildren();
+  scratchCells.length = 0;
+  for (const [index, [symbol]] of scratchSymbols.entries()) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "scratch-cell";
+    tile.dataset.scratchIndex = String(index);
+    const artwork = document.createElement("span");
+    artwork.className = "scratch-symbol";
+    artwork.setAttribute("aria-hidden", "true");
+    if (scratchPortraits[symbol]) {
+      artwork.classList.add("scratch-portrait");
+      const portrait = document.createElement("img");
+      portrait.alt = "";
+      portrait.decoding = "async";
+      portrait.src = scratchPortraits[symbol];
+      artwork.append(portrait);
+    } else if (symbol === "🍬") {
+      const cane = document.createElement("img");
+      cane.alt = "";
+      cane.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTE3IDQwIDMzIDE3YTggOCAwIDAgMC0xMy05bC0zIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmFmNSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3IDQwIDMzIDE3YTggOCAwIDAgMC0xMy05bC0zIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M2MzMzOSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNyIvPjwvc3ZnPg==";
+      artwork.append(cane);
+    } else {
+      artwork.textContent = symbol;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = scratchCanvasSize;
+    canvas.setAttribute("aria-hidden", "true");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    tile.append(artwork, canvas);
+    tile.addEventListener("click", event => {
+      if (event.detail === 0 || !context) revealScratchCell(index);
+    });
+    scratchGrid.append(tile);
+    scratchCells.push({ tile, canvas, context, index });
     if (context && !scratchRound.has(index)) paintScratchCover(context);
   }
   showScratchProgress();
@@ -1086,6 +1259,114 @@ function closeScratchTicket() {
   clearScratchPointer();
   if (scratchPopup.open) scratchPopup.close();
 }
+
+const sportForm = $("sport-form");
+const sportOdds = { vfl: 3, draw: 1.5, fch: 2 };
+const sportKey = storageKey + "/sport-13";
+const sportCurrency = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+let sportPreview;
+
+function sportSelection() {
+  const values = new FormData(sportForm);
+  const pick = values.get("sport-pick");
+  const stake = Number(values.get("sport-stake"));
+  if (!Object.hasOwn(sportOdds, pick) || ![1, 2, 3].includes(stake)) return null;
+  return { pick, stake };
+}
+
+function updateSportPayout() {
+  const tip = sportSelection();
+  $("sport-payout").textContent = tip
+    ? "Mögliche Auszahlung: " + sportCurrency.format(sportOdds[tip.pick] * tip.stake)
+    : "Wähle deinen Tipp.";
+}
+
+function openSportTicket() {
+  let tip = sportPreview;
+  if (!previewActive) {
+    try { tip = JSON.parse(localStorage.getItem(sportKey)); }
+    catch { tip = null; }
+  }
+  sportForm.reset();
+  for (const input of sportForm.querySelectorAll('input[type="radio"]')) {
+    if (input.name === "sport-pick") input.checked = input.value === tip?.pick;
+    else if ([1, 2, 3].includes(tip?.stake)) input.checked = Number(input.value) === tip.stake;
+  }
+  $("sport-status").textContent = tip ? "Dein Tipp ist auf diesem Gerät gespeichert." : "";
+  updateSportPayout();
+}
+
+sportForm.addEventListener("change", () => {
+  $("sport-status").textContent = "";
+  updateSportPayout();
+});
+sportForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (activeDay !== 13 || !dialog.open) return;
+  const tip = sportSelection();
+  if (!tip) return;
+  try {
+    if (previewActive) sportPreview = tip;
+    else localStorage.setItem(sportKey, JSON.stringify(tip));
+    $("sport-status").textContent = "Dein Tipp ist auf diesem Gerät gespeichert.";
+  } catch {
+    $("sport-status").textContent = "Der Tipp konnte auf diesem Gerät nicht gespeichert werden.";
+  }
+});
+
+// Inhalte für Türchen 24. Leeres Bildfeld nutzt fotos/24.jpg.
+const WRAPPED = {
+  image: "",
+  topEvents: ["", "", "", "", ""], // Die fünf Ereignisse in Reihenfolge
+  favoriteGenre: "",
+  genreNote: "" // Optionaler Satz unter dem Genre
+};
+let wrappedCards = [];
+let wrappedIndex = 0;
+
+function showWrappedCard(index) {
+  wrappedIndex = index;
+  for (const id of ["wrapped-top", "wrapped-genre"]) $(id).hidden = wrappedCards[index] !== id;
+  $("wrapped-prev").disabled = index === 0;
+  $("wrapped-next").disabled = index >= wrappedCards.length - 1;
+  $("wrapped-position").textContent = (index + 1) + " / " + wrappedCards.length;
+}
+
+function openWrapped() {
+  const image = $("wrapped-image");
+  image.hidden = true;
+  image.onload = () => { image.hidden = false; };
+  image.onerror = () => { image.hidden = true; };
+  image.src = WRAPPED.image.trim() || "./" + PHOTO_DIRECTORY + "/24." + PHOTO_EXTENSION;
+  $("wrapped-year").textContent = YEAR;
+
+  const ranks = [];
+  for (const [index, event] of WRAPPED.topEvents.slice(0, 5).entries()) {
+    if (!event.trim() && !previewActive) continue;
+    const item = document.createElement("li");
+    item.value = index + 1;
+    item.textContent = event.trim() || "Ereignis eintragen";
+    ranks.push(item);
+  }
+  $("wrapped-events").replaceChildren(...ranks);
+  $("wrapped-genre-name").textContent = WRAPPED.favoriteGenre.trim() || "Genre eintragen";
+  $("wrapped-genre-note").textContent = WRAPPED.genreNote.trim();
+  $("wrapped-genre-note").hidden = !WRAPPED.genreNote.trim();
+
+  wrappedCards = [];
+  if (ranks.length) wrappedCards.push("wrapped-top");
+  if (WRAPPED.favoriteGenre.trim() || previewActive) wrappedCards.push("wrapped-genre");
+  $("wrapped-deck").hidden = wrappedCards.length === 0;
+  $("wrapped-nav").hidden = wrappedCards.length < 2;
+  showWrappedCard(0);
+}
+
+$("wrapped-prev").addEventListener("click", () => {
+  if (wrappedIndex > 0) showWrappedCard(wrappedIndex - 1);
+});
+$("wrapped-next").addEventListener("click", () => {
+  if (wrappedIndex + 1 < wrappedCards.length) showWrappedCard(wrappedIndex + 1);
+});
 
 const tones = ["berry","ivory","fir","blush","biscuit","fir","biscuit","berry","blush","fir","ivory","berry","fir","blush","ivory","biscuit","berry","fir","blush","biscuit","berry","ivory","fir","berry"];
 const motifs = ["✦","♡","❄","✧","✴","❅"];
