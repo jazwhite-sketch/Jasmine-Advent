@@ -258,6 +258,12 @@ body:has(dialog[open]){overflow:hidden}
 #bochum-course:focus-visible{outline:2px solid #a35422;outline-offset:-3px}
 .bochum-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px 10px;padding:8px 13px;border-top:1px solid #d5c7ac}
 .bochum-footer p{flex:1 1 152px;font-weight:650}
+.bochum-stops{border-top:1px solid #d5c7ac;padding:9px 13px 10px;font-size:.81rem}
+.bochum-stops summary{cursor:pointer;color:#234b3d;font-weight:750}
+.bochum-stops ol{margin:8px 0;padding-left:23px;columns:2;column-gap:21px}
+.bochum-stops li{break-inside:avoid;padding:2px 0}
+.bochum-stops li[aria-current="step"]{color:#922f38;font-weight:800}
+.bochum-stops a{color:#234b3d}
 #bochum-reset{margin:0;border:1px solid #c8a665;cursor:pointer}
 .bochum-reward{display:flex;align-items:center;gap:10px;padding:13px;border-top:1px solid #d5c7ac;background:#ffedb7}
 .bochum-reward img{flex:none;width:62px;height:62px;object-fit:contain}
@@ -441,13 +447,18 @@ body:has(dialog[open]){overflow:hidden}
       <section class="bochum-route" id="bochum-route" aria-labelledby="bochum-route-title" hidden>
         <header class="bochum-heading">
           <h3 id="bochum-route-title">Generalprobe für die Weihnachtsmarkt-Tour</h3>
-          <p>Zieh die Figur am goldenen Griff von unten rechts nach oben links. Berührst du die Wand, geht’s zurück zum Start.</p>
+          <p>Zieh die Figur am goldenen Griff vom Hauptbahnhof bis zum Kuhstall. Folge der jeweils markierten Strecke. Bei Wandkontakt geht’s zurück zum Start.</p>
         </header>
-        <canvas id="bochum-course" width="768" height="632" tabindex="0" aria-label="Heißer Draht durch Bochum, mit Pfeiltasten spielbar. Die kleine rote Markierung unter der Figur darf den Rand nicht berühren."></canvas>
+        <canvas id="bochum-course" width="880" height="768" tabindex="0" aria-label="Heißer Draht durch Bochum, mit Pfeiltasten spielbar. Nummerierte Stationen und ihr Fortschritt stehen unter der Karte." aria-describedby="bochum-status"></canvas>
         <div class="bochum-footer">
           <p id="bochum-status" role="status">Bereit? Der Griff sitzt unter der Figur.</p>
           <button type="button" class="detail-link" id="bochum-reset">Neu starten</button>
         </div>
+        <details class="bochum-stops">
+          <summary>Alle 13 Stationen der Tour</summary>
+          <ol id="bochum-stops"></ol>
+          <a href="https://bochumer-weihnacht.de/wp-content/uploads/2026/11/Programmheft-Bochumer-Weihnacht-2026-inkl-Anzeigen.pdf#page=30" target="_blank" rel="noopener noreferrer">Offizieller Standplan der Bochumer Weihnacht</a>
+        </details>
         <div class="bochum-reward" id="bochum-reward" hidden>
           <img id="bochum-jasper" alt="">
           <div><h4>Ein Glühwein auf Jasper!</h4><p>Die Generalprobe ist geschafft. Den Glühwein auf der Tour spendiere ich dir.</p></div>
@@ -1406,84 +1417,215 @@ $("wrapped-next").addEventListener("click", () => {
 
 const bochumCanvas = $("bochum-course");
 const bochumContext = bochumCanvas.getContext("2d");
-const bochumWidth = 384;
-const bochumHeight = 316;
-const bochumHandleOffset = 38;
-const bochumHalfWidth = 14;
-const bochumRunnerRadius = 4;
-const bochumTrack = [
-  [341, 247], [310, 217], [290, 204], [296, 177], [310, 158],
-  [271, 143], [253, 133], [243, 114], [236, 94], [221, 74],
-  [199, 61], [176, 55], [128, 59], [105, 37], [89, 46],
-  [72, 53], [66, 64], [34, 68]
-].map(([x, y]) => ({ x, y }));
-const bochumStart = bochumTrack[0];
-const bochumFinish = bochumTrack.at(-1);
-const bochumKey = storageKey + "/bochum-19";
+const bochumWidth = 440;
+const bochumHeight = 384;
+const bochumHandleOffset = 34;
+const bochumHalfWidth = 13;
+const bochumRunnerRadius = 3;
+const bochumStart = [395, 317];
+
+// Each leg follows the streets or walkways from the preceding stop.
+const bochumStops = [
+  { name: "Ausschank Delporte", stand: 902, area: "Hauptbahnhof", marker: [414, 294], leg: [[388, 309], [372, 293]] },
+  { name: "London Bus", stand: 130, area: "Schützenbahn", marker: [366, 170], leg: [[352, 278], [344, 270], [351, 243], [358, 230], [327, 218], [316, 208], [308, 189]] },
+  { name: "Round Table", stand: 105, area: "Boulevard", marker: [228, 87], leg: [[300, 162], [287, 142], [268, 126], [249, 119], [225, 118]] },
+  { name: "Taverne Sündenpfuhl", stand: 615, area: "Mittelaltermarkt", marker: [263, 225], leg: [[222, 147], [227, 177], [243, 204], [256, 206]] },
+  { name: "Die Sauferei", stand: 619, area: "Mittelaltermarkt", marker: [296, 183], leg: [[267, 198], [283, 177], [286, 159]] },
+  { name: "Boulevard Alm", stand: 509, area: "Boulevard", marker: [147, 90], leg: [[268, 136], [249, 119], [225, 118], [199, 120], [172, 125], [146, 127]] },
+  { name: "Bar-Karussel", stand: 809, area: "Rathausvorplatz", marker: [66, 104], leg: [[108, 131], [65, 138]] },
+  { name: "Volkers Glühwein", stand: 807, area: "Rathausvorplatz", marker: [26, 110], leg: [[38, 144]] },
+  { name: "Beim Glühweinprinz", stand: 407, area: "Husemannplatz", marker: [65, 232], leg: [[65, 138], [99, 133], [104, 170], [109, 207], [103, 232], [93, 248]] },
+  { name: "Gifthütte", stand: 403, area: "Husemannplatz", marker: [140, 286], leg: [[98, 268], [139, 271]] },
+  { name: "Steinmeisters", stand: 700, area: "Harmoniestraße", marker: [212, 208], leg: [[170, 272], [174, 231], [214, 233], [235, 230]] },
+  { name: "Weihnachtspyramide", stand: 218, area: "Dr.-Ruer-Platz", marker: [307, 236], leg: [[258, 220], [276, 239], [284, 252]] },
+  { name: "Kuhstall", stand: 306, area: "Huestraße", marker: [275, 313], leg: [[276, 265], [273, 298]] }
+];
+const bochumFinish = bochumStops.at(-1).leg.at(-1);
+const bochumLegs = bochumStops.map(({ leg }, index) => [
+  index === 0 ? bochumStart : bochumStops[index - 1].leg.at(-1),
+  ...leg
+]);
+const bochumKey = storageKey + "/bochum-19-stations";
 let bochumPosition = bochumStart;
+let bochumNext = 0;
 let bochumDrag = null;
 let bochumWon = false;
 let bochumPreviewWon = false;
 
-function distanceFromBochumTrack(x, y) {
+const bochumList = $("bochum-stops");
+for (const { name, stand, area } of bochumStops) {
+  const item = document.createElement("li");
+  item.textContent = name + " (" + stand + ")";
+  item.title = area;
+  bochumList.append(item);
+}
+
+function distanceFromBochumLeg(x, y, leg) {
   let nearest = Infinity;
-  for (let index = 1; index < bochumTrack.length; index++) {
-    const start = bochumTrack[index - 1];
-    const end = bochumTrack[index];
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const ratio = ((x - start.x) * dx + (y - start.y) * dy) / (dx * dx + dy * dy);
-    const along = Math.max(0, Math.min(1, ratio));
-    nearest = Math.min(nearest, Math.hypot(x - (start.x + dx * along), y - (start.y + dy * along)));
+  for (let index = 1; index < leg.length; index++) {
+    const [sx, sy] = leg[index - 1];
+    const [ex, ey] = leg[index];
+    const dx = ex - sx;
+    const dy = ey - sy;
+    const projection = ((x - sx) * dx + (y - sy) * dy) / (dx * dx + dy * dy);
+    const along = Math.max(0, Math.min(1, projection));
+    nearest = Math.min(nearest, Math.hypot(x - (sx + dx * along), y - (sy + dy * along)));
   }
   return nearest;
+}
+
+const bochumMap = document.createElement("canvas");
+bochumMap.width = bochumCanvas.width;
+bochumMap.height = bochumCanvas.height;
+const mapContext = bochumMap.getContext("2d");
+if (mapContext) {
+  mapContext.scale(2, 2);
+  mapContext.fillStyle = "#f4ede0";
+  mapContext.fillRect(0, 0, bochumWidth, bochumHeight);
+
+  // The street lines are traced from the two tour screenshots. Building blocks are schematic.
+  const blocks = new Path2D(
+    "M8 37L74 28L91 120L14 132Z M104 0L175 9L177 96L118 108Z " +
+    "M195 39L258 31L283 99L199 106Z M274 26L326 15L372 84L320 112Z " +
+    "M122 146L164 138L155 214L132 211Z M190 140L212 136L227 196L185 218Z " +
+    "M27 169L89 155L96 208L83 256L17 252Z M24 274L78 269L66 344L0 335Z " +
+    "M116 289L160 292L153 341L108 338Z M188 283L238 291L231 347L181 344Z " +
+    "M304 250L329 239L342 259L317 292L298 287Z M316 303L348 304L337 328L305 348Z " +
+    "M349 151L385 127L430 189L423 216L381 223Z M370 240L430 234L429 288L399 294Z"
+  );
+  mapContext.fillStyle = "#e9dbbd";
+  mapContext.fill(blocks);
+  mapContext.strokeStyle = "#e0d0ab";
+  mapContext.lineWidth = 1;
+  mapContext.stroke(blocks);
+  mapContext.fillStyle = "#dbe6cf";
+  mapContext.fill(new Path2D("M114 217L163 214L158 257L109 256Z M238 160L260 144L281 159L261 190L250 193Z M288 253L305 268L290 290L283 288Z"));
+
+  const streets = new Path2D(
+    "M0 151L65 138L99 133L146 127L199 120L225 118L249 119L268 126L287 142L300 162L308 189L316 208L327 218L358 230 " +
+    "M62 0L86 67L99 133L109 207L95 272L85 351 " +
+    "M174 0L170 73L172 124L174 163L174 231L170 272L163 361 " +
+    "M104 139L107 111L126 105L150 86L171 103 M175 231L214 233L235 230L258 220L276 239L284 252 " +
+    "M225 119L222 147L227 177L243 204L256 206L267 198L283 177L286 159L268 136 " +
+    "M258 220L256 206 M28 295L55 280L95 272L139 271L170 272 " +
+    "M170 272L219 285L273 298L320 303L372 293 " +
+    "M284 252L276 265L273 298L257 368 M358 230L351 243L344 270L352 278L372 293 " +
+    "M327 23L345 48L357 66L361 98L339 122L315 133 M338 122L376 156L415 208L440 214"
+  );
+  mapContext.lineJoin = "round";
+  mapContext.lineCap = "round";
+  mapContext.strokeStyle = "#d0c4ae";
+  mapContext.lineWidth = 10;
+  mapContext.stroke(streets);
+  mapContext.strokeStyle = "#fff9ec";
+  mapContext.lineWidth = 8;
+  mapContext.stroke(streets);
+
+  const ring = new Path2D("M0 331Q79 353 155 359Q253 370 299 347Q341 326 371 294L440 241");
+  mapContext.strokeStyle = "#a3afb0";
+  mapContext.lineWidth = 15;
+  mapContext.stroke(ring);
+  mapContext.strokeStyle = "#c2cdca";
+  mapContext.lineWidth = 10;
+  mapContext.stroke(ring);
+
+  const railway = new Path2D("M338 384L440 282M348 384L440 292");
+  mapContext.strokeStyle = "#afa898";
+  mapContext.lineWidth = 1;
+  mapContext.stroke(railway);
+  for (let x = 349; x < 440; x += 7) {
+    const y = 732 - x;
+    mapContext.beginPath();
+    mapContext.moveTo(x - 3, y - 3);
+    mapContext.lineTo(x + 4, y + 4);
+    mapContext.stroke();
+  }
+  mapContext.fillStyle = "#b5ac99";
+  mapContext.fill(new Path2D("M38 61L73 56L80 85L43 91Z M241 164L253 149L264 157L259 164L266 172L257 185L239 173Z M381 310L407 288L422 306L396 329Z"));
+
+  mapContext.lineWidth = 3;
+  mapContext.strokeStyle = "#f4ede0";
+  mapContext.fillStyle = "#4d554c";
+  mapContext.font = "700 12px system-ui, sans-serif";
+  for (const [label, x, y, angle = 0] of [
+    ["Rathaus", 21, 54], ["Gerberviertel", 213, 64], ["Boulevard", 155, 110],
+    ["Pauluskirche", 193, 159], ["Mittelaltermarkt", 303, 155], ["Schützenbahn", 326, 132, .82],
+    ["Husemannplatz", 13, 208], ["Viktoriastraße", 80, 326, -1.42],
+    ["Kortumstraße", 163, 209, -1.57], ["Harmoniestraße", 175, 253],
+    ["Dr.-Ruer-Platz", 294, 273], ["Huestraße", 198, 310], ["Hauptbahnhof", 345, 370],
+    ["Südring", 150, 363], ["N ↑", 403, 29]
+  ]) {
+    mapContext.save();
+    mapContext.translate(x, y);
+    mapContext.rotate(angle);
+    mapContext.strokeText(label, 0, 0);
+    mapContext.fillText(label, 0, 0);
+    mapContext.restore();
+  }
+}
+
+function strokeBochumLeg(ctx, leg, color, width) {
+  ctx.beginPath();
+  ctx.moveTo(...leg[0]);
+  for (let i = 1; i < leg.length; i++) ctx.lineTo(...leg[i]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
 }
 
 function drawBochumBoard() {
   const ctx = bochumContext;
   if (!ctx) return;
   ctx.setTransform(2, 0, 0, 2, 0, 0);
-  ctx.fillStyle = "#f4ebd8";
-  ctx.fillRect(0, 0, bochumWidth, bochumHeight);
-  ctx.fillStyle = "#e5d8bd";
-  for (let x = 12; x < bochumWidth; x += 16) {
-    for (let y = 10; y < bochumHeight; y += 16) ctx.fillRect(x, y, 2, 2);
-  }
-
-  ctx.fillStyle = "#776c54";
-  ctx.font = "700 11px system-ui, sans-serif";
-  ctx.fillText("Rathaus", 21, 105);
-  ctx.fillText("Gerberviertel", 224, 44);
-  ctx.fillText("Südring", 143, 251);
-
-  ctx.beginPath();
-  ctx.moveTo(bochumStart.x, bochumStart.y);
-  for (const point of bochumTrack.slice(1)) ctx.lineTo(point.x, point.y);
+  ctx.drawImage(bochumMap, 0, 0, bochumWidth, bochumHeight);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.strokeStyle = "#234b3d";
-  ctx.lineWidth = bochumHalfWidth * 2 + 5;
-  ctx.stroke();
-  ctx.strokeStyle = "#fff8de";
-  ctx.lineWidth = bochumHalfWidth * 2;
-  ctx.stroke();
-  ctx.strokeStyle = "#d5b46e";
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([3, 5]);
-  ctx.stroke();
-  ctx.setLineDash([]);
 
-  for (const [point, label, y] of [[bochumStart, "START", 257], [bochumFinish, "ZIEL", 43]]) {
-    ctx.beginPath();
-    ctx.arc(point.x, point.y, 8, 0, 2 * Math.PI);
-    ctx.fillStyle = "#b98b3e";
-    ctx.fill();
-    ctx.font = "800 10px system-ui, sans-serif";
-    ctx.fillStyle = "#493817";
-    ctx.fillText(label, point.x - (label === "START" ? 46 : 12), y - 10);
+  // Muted route overview, with the current leg drawn on top and its exact walls visible.
+  for (const leg of bochumLegs) strokeBochumLeg(ctx, leg, "#e0bd88", 8);
+  if (!bochumWon) {
+    const currentLeg = bochumLegs[bochumNext];
+    strokeBochumLeg(ctx, currentLeg, "#234b3d", bochumHalfWidth * 2 + 3);
+    strokeBochumLeg(ctx, currentLeg, "#fff6d8", bochumHalfWidth * 2);
+    ctx.setLineDash([3, 5]);
+    strokeBochumLeg(ctx, currentLeg, "#b98638", 1.5);
+    ctx.setLineDash([]);
   }
 
-  const { x, y } = bochumPosition;
+  for (const [index, { marker, leg }] of bochumStops.entries()) {
+    const stop = leg.at(-1);
+    const active = index === bochumNext;
+    const visited = index < bochumNext;
+    strokeBochumLeg(ctx, [stop, marker], active ? "#922f38" : "#7f725c", active ? 2 : 1);
+    ctx.fillStyle = active ? "#922f38" : "#7d6a53";
+    ctx.beginPath();
+    ctx.arc(...stop, active ? 5 : 2.5, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(...marker, 10, 0, 2 * Math.PI);
+    ctx.fillStyle = active ? "#922f38" : visited ? "#234b3d" : "#fff8e9";
+    ctx.fill();
+    ctx.strokeStyle = active ? "#fff6d8" : "#7f725c";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = active || visited ? "#fff8e9" : "#493b2c";
+    ctx.font = "800 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(index + 1), ...marker);
+  }
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = "800 12px system-ui, sans-serif";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#f4ede0";
+  ctx.fillStyle = "#493817";
+  for (const [label, x, y] of [["START", 349, 340], ["ZIEL", 291, 321]]) {
+    ctx.strokeText(label, x, y);
+    ctx.fillText(label, x, y);
+  }
+
+  const [x, y] = bochumPosition;
   if (!bochumWon) {
     ctx.strokeStyle = "#a28142";
     ctx.lineWidth = 1.5;
@@ -1526,9 +1668,16 @@ function clearBochumDrag() {
 }
 
 function showBochumState(message) {
-  $("bochum-status").textContent = message;
+  const next = bochumStops[bochumNext];
+  const status = next ? (bochumNext + 1) + "/13 · " + next.name + " (" + next.stand + ")" : "Ziel erreicht!";
+  $("bochum-status").textContent = message ? message + " " + status : status;
   $("bochum-reward").hidden = !bochumWon;
-  $("bochum-reset").hidden = bochumWon;
+  $("bochum-reset").hidden = bochumWon && !previewActive;
+  $("bochum-reset").textContent = bochumWon ? "Nochmal spielen" : "Neu starten";
+  for (const [index, item] of Array.from(bochumList.children).entries()) {
+    if (index === bochumNext) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  }
   drawBochumBoard();
 }
 
@@ -1538,40 +1687,52 @@ function openBochumRoute() {
     try { bochumWon = localStorage.getItem(bochumKey) === "won"; }
     catch { bochumWon = false; }
   }
+  bochumNext = bochumWon ? bochumStops.length : 0;
   bochumPosition = bochumWon ? bochumFinish : bochumStart;
   $("bochum-jasper").src = scratchPortraits.jasper;
-  showBochumState(bochumWon ? "Ziel erreicht!" : "Bereit? Der Griff sitzt unter der Figur.");
+  showBochumState(bochumWon ? "" : "Zieh am goldenen Griff.");
+}
+
+function resetBochumRoute(message) {
+  clearBochumDrag();
+  bochumWon = false;
+  bochumNext = 0;
+  bochumPosition = bochumStart;
+  showBochumState(message);
 }
 
 function moveBochumRunner(x, y) {
   if (bochumWon) return;
-  const dx = x - bochumPosition.x;
-  const dy = y - bochumPosition.y;
-  // Check intermediate positions as well, so fast drags cannot cross a wall.
+  const [startX, startY] = bochumPosition;
+  const dx = x - startX;
+  const dy = y - startY;
+  // Interpolation catches wall hits between touch samples.
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));
   for (let step = 1; step <= steps; step++) {
-    const at = step / steps;
-    if (distanceFromBochumTrack(bochumPosition.x + dx * at, bochumPosition.y + dy * at)
-        >= bochumHalfWidth - bochumRunnerRadius) {
-      clearBochumDrag();
-      bochumPosition = bochumStart;
-      showBochumState("Wand berührt! Versuch es noch einmal ab dem Start.");
+    const nextX = startX + dx * step / steps;
+    const nextY = startY + dy * step / steps;
+    const leg = bochumLegs[bochumNext];
+    if (distanceFromBochumLeg(nextX, nextY, leg) >= bochumHalfWidth - bochumRunnerRadius) {
+      resetBochumRoute("Wand berührt! Zurück am Start.");
       return;
     }
-  }
-
-  bochumPosition = { x, y };
-  if (Math.hypot(x - bochumFinish.x, y - bochumFinish.y) <= 6) {
-    clearBochumDrag();
-    bochumWon = true;
-    if (previewActive) bochumPreviewWon = true;
-    else {
-      try { localStorage.setItem(bochumKey, "won"); } catch {}
+    bochumPosition = [nextX, nextY];
+    const [targetX, targetY] = leg.at(-1);
+    if (Math.hypot(targetX - nextX, targetY - nextY) > 7) continue;
+    bochumNext++;
+    if (bochumNext === bochumStops.length) {
+      bochumPosition = bochumFinish;
+      clearBochumDrag();
+      bochumWon = true;
+      if (previewActive) bochumPreviewWon = true;
+      else {
+        try { localStorage.setItem(bochumKey, "won"); } catch {}
+      }
+      showBochumState();
+      return;
     }
-    showBochumState("Ziel erreicht!");
-    return;
+    showBochumState();
   }
-  drawBochumBoard();
 }
 
 function bochumPoint(event) {
@@ -1585,17 +1746,22 @@ function bochumPoint(event) {
 bochumCanvas.addEventListener("pointerdown", event => {
   if (bochumWon || bochumDrag || event.button !== 0) return;
   const point = bochumPoint(event);
-  const x = point.x - bochumPosition.x;
-  const y = point.y - bochumPosition.y;
+  const x = point.x - bochumPosition[0];
+  const y = point.y - bochumPosition[1];
   if (Math.hypot(x, y - bochumHandleOffset) > 24 && Math.hypot(x, y + 10) > 19) return;
   bochumDrag = { id: event.pointerId, x, y };
   bochumCanvas.setPointerCapture(event.pointerId);
-  $("bochum-status").textContent = "Bleib mit der roten Markierung in der Bahn.";
+  showBochumState();
 });
 bochumCanvas.addEventListener("pointermove", event => {
   if (bochumDrag?.id !== event.pointerId) return;
-  const point = bochumPoint(event);
-  moveBochumRunner(point.x - bochumDrag.x, point.y - bochumDrag.y);
+  const events = event.getCoalescedEvents?.();
+  for (const sample of events?.length ? events : [event]) {
+    if (!bochumDrag) break;
+    const point = bochumPoint(sample);
+    moveBochumRunner(point.x - bochumDrag.x, point.y - bochumDrag.y);
+  }
+  drawBochumBoard();
 });
 for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
   bochumCanvas.addEventListener(name, event => {
@@ -1608,13 +1774,12 @@ bochumCanvas.addEventListener("keydown", event => {
   if (!Object.hasOwn(bochumArrows, event.key)) return;
   event.preventDefault();
   const [dx, dy] = bochumArrows[event.key];
-  moveBochumRunner(bochumPosition.x + dx, bochumPosition.y + dy);
+  moveBochumRunner(bochumPosition[0] + dx, bochumPosition[1] + dy);
+  drawBochumBoard();
 });
 $("bochum-reset").addEventListener("click", () => {
-  clearBochumDrag();
-  bochumWon = false;
-  bochumPosition = bochumStart;
-  showBochumState("Zurück am Start.");
+  if (previewActive) bochumPreviewWon = false;
+  resetBochumRoute("Zurück am Start.");
 });
 
 const tones = ["berry","ivory","fir","blush","biscuit","fir","biscuit","berry","blush","fir","ivory","berry","fir","blush","ivory","biscuit","berry","fir","blush","biscuit","berry","ivory","fir","berry"];
