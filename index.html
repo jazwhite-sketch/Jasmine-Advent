@@ -264,6 +264,14 @@ body:has(dialog[open]){overflow:hidden}
 .wrapped-outlook{margin:0 0 12px;padding:0;list-style:none}
 .wrapped-outlook li{display:flex;flex-wrap:wrap;gap:3px 12px;padding:8px 0;border-bottom:1px solid #21122733}
 .wrapped-outlook time{min-width:67px;font-size:.9em;font-weight:750}
+.wrapped-gallery{padding:16px;background:radial-gradient(ellipse at 92% 0%,#4b2852 0%,transparent 78%),#27142e}
+.wrapped-gallery h4{margin:0 0 12px;color:var(--wrapped-coral);font:850 clamp(1.13rem,6.3cqi,1.9rem)/1.12 var(--sans);letter-spacing:-.04em}
+.wrapped-gallery figure{margin:0}
+.wrapped-photo-frame{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:#160e1c;border-radius:9px;overflow:hidden}
+.wrapped-photo-frame img,.wrapped-photo-frame video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.wrapped-photo-frame p{padding:12px;text-align:center;color:#e8cdda;font-size:.88rem}
+.wrapped-gallery figcaption{padding:11px 0 7px;min-height:3em;font-weight:780;line-height:1.23}
+.wrapped-gallery .wrapped-nav{padding:5px 0 0;border-top:0}
 .wrapped-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #fff2df36}
 .wrapped-nav span{font-size:.8rem;font-weight:750}
 .wrapped-nav button{min-height:44px;padding:.4rem .65rem;border:1px solid #bcb2d3;border-radius:8px;background:transparent;color:inherit;font-weight:750;cursor:pointer}
@@ -410,6 +418,18 @@ body:has(dialog[open]){overflow:hidden}
               <li><strong>Wochenendtrip Wien</strong></li>
             </ul>
             <p>… und vieles mehr!</p>
+          </article>
+          <article class="wrapped-slide wrapped-gallery" id="wrapped-gallery" aria-labelledby="wrapped-gallery-title" hidden>
+            <h4 id="wrapped-gallery-title">Unser Jahr in Bildern</h4>
+            <figure>
+              <div class="wrapped-photo-frame" id="wrapped-photo-frame"></div>
+              <figcaption id="wrapped-photo-caption" aria-live="polite"></figcaption>
+            </figure>
+            <nav class="wrapped-nav" aria-label="Fotos der Diashow">
+              <button type="button" id="wrapped-photo-prev" aria-label="Vorheriges Foto">‹ Foto</button>
+              <span id="wrapped-photo-position"></span>
+              <button type="button" id="wrapped-photo-next" aria-label="Nächstes Foto">Foto ›</button>
+            </nav>
           </article>
         </div>
         <nav class="wrapped-nav" aria-label="Wrapped-Folien">
@@ -985,7 +1005,10 @@ function openDoor(day) {
   $("memory-figure").hidden = hasWrapped;
   $("wrapped").hidden = !hasWrapped;
   if (hasWrapped) openWrapped();
-  else $("wrapped-players").replaceChildren();
+  else {
+    $("wrapped-players").replaceChildren();
+    wrappedPhotoFrame.replaceChildren();
+  }
   $("lotto-slip").hidden = !available || day !== 11;
   if (available && day === 11) {
     lottoStatus.textContent = "";
@@ -1449,10 +1472,102 @@ function fillWrappedRanking(id, entries) {
   }));
 }
 
+const wrappedPhotoCaptions = [
+  "Zugspitze",
+  "Düsseldorf erster Abend (Levis Event)",
+  "Düsseldorf Innenstadt WE",
+  "Hamburg",
+  "Persil Event",
+  "ncek",
+  "nei",
+  "Joggen gehen (Fahrrad)",
+  "Parrokalville Anfahrt",
+  "Parookaville",
+  "Einzug",
+  "Parookaville",
+  "cec",
+  "Areal Böhler nach Food Tour",
+  "Niklas & Luisa Hochzeit",
+  "DW",
+  "London",
+  "Beetlejuice",
+  "cdc",
+  "WD",
+  "WD",
+  "Weihnachtsmarkt Köln"
+];
+const wrappedGallery = $("wrapped-gallery");
+const wrappedPhotoFrame = $("wrapped-photo-frame");
+const wrappedPhotoPrevious = $("wrapped-photo-prev");
+const wrappedPhotoNext = $("wrapped-photo-next");
+let wrappedPhotoIndex = 0;
+
+function showWrappedPhoto(index) {
+  if (index < 0 || index >= wrappedPhotoCaptions.length) return;
+  wrappedPhotoIndex = index;
+
+  const day = index + 1;
+  const number = padded(day);
+  const position = number + " / " + wrappedPhotoCaptions.length;
+  $("wrapped-photo-caption").textContent = wrappedPhotoCaptions[index];
+  $("wrapped-photo-position").textContent = position;
+  const focused = document.activeElement;
+  wrappedPhotoPrevious.disabled = index === 0;
+  wrappedPhotoNext.disabled = index === wrappedPhotoCaptions.length - 1;
+  if (focused === wrappedPhotoPrevious && wrappedPhotoPrevious.disabled) wrappedPhotoNext.focus({preventScroll: true});
+  if (focused === wrappedPhotoNext && wrappedPhotoNext.disabled) wrappedPhotoPrevious.focus({preventScroll: true});
+
+  const status = document.createElement("p");
+  status.textContent = "Bild wird geladen …";
+  wrappedPhotoFrame.replaceChildren(status);
+  const isCurrent = () => status.parentNode === wrappedPhotoFrame;
+  const photoPaths = [PHOTO_EXTENSION, "jpeg", "JPG", "JPEG", "png", "webp"].map(
+    extension => "./" + PHOTO_DIRECTORY + "/" + number + "." + extension
+      + (day === 3 && extension === PHOTO_EXTENSION ? "?v=20261203" : "")
+  );
+  const image = new Image();
+  image.alt = "";
+  image.draggable = false;
+  image.onload = () => {
+    if (isCurrent()) status.replaceWith(image);
+  };
+  let candidate = 0;
+  image.onerror = () => {
+    if (!isCurrent()) return;
+    if (candidate < photoPaths.length) {
+      image.src = photoPaths[candidate++];
+      return;
+    }
+    const video = document.createElement("video");
+    video.hidden = true;
+    video.preload = "auto";
+    video.playsInline = true;
+    video.muted = true;
+    video.setAttribute("aria-label", "Standbild · " + wrappedPhotoCaptions[index]);
+    wrappedPhotoFrame.append(video);
+    video.addEventListener("loadeddata", () => {
+      if (!isCurrent()) return;
+      status.remove();
+      video.hidden = false;
+    }, {once: true});
+    video.addEventListener("error", () => {
+      video.remove();
+      if (isCurrent()) status.textContent = "Für diese Erinnerung ist gerade kein Bild verfügbar.";
+    }, {once: true});
+    video.src = "./video/" + number + ".mp4?v=20261203";
+  };
+  image.src = photoPaths[candidate++];
+}
+
+wrappedPhotoPrevious.addEventListener("click", () => showWrappedPhoto(wrappedPhotoIndex - 1));
+wrappedPhotoNext.addEventListener("click", () => showWrappedPhoto(wrappedPhotoIndex + 1));
+
 function showWrappedCard(index) {
   if (index < 0 || index >= wrappedSlides.length) return;
   wrappedIndex = index;
   for (const [position, slide] of wrappedSlides.entries()) slide.hidden = position !== index;
+  if (wrappedSlides[index] === wrappedGallery) showWrappedPhoto(wrappedPhotoIndex);
+  else wrappedPhotoFrame.replaceChildren();
 
   const players = $("wrapped-players");
   if (wrappedSlides[index].id !== "wrapped-music-slide") {
@@ -1477,6 +1592,7 @@ function showWrappedCard(index) {
 
 function openWrapped() {
   wrappedSwipe = null;
+  wrappedPhotoIndex = 0;
   const photo = wrappedViewport.querySelector(".wrapped-photo img");
   if (!photo.hasAttribute("src")) photo.src = WRAPPED.image;
   const cover = $("wrapped-outlook-cover");
@@ -1492,7 +1608,12 @@ wrappedNext.addEventListener("click", () => showWrappedCard(wrappedIndex + 1));
 $("wrapped").addEventListener("keydown", event => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
-  showWrappedCard(wrappedIndex + (event.key === "ArrowRight" ? 1 : -1));
+  const direction = event.key === "ArrowRight" ? 1 : -1;
+  if (!wrappedGallery.hidden && wrappedViewport.contains(event.target)) {
+    showWrappedPhoto(wrappedPhotoIndex + direction);
+  } else {
+    showWrappedCard(wrappedIndex + direction);
+  }
 });
 wrappedViewport.addEventListener("pointerdown", event => {
   if (event.pointerType === "touch" && event.isPrimary) {
@@ -1505,7 +1626,12 @@ wrappedViewport.addEventListener("pointerup", event => {
   const dy = event.clientY - wrappedSwipe.y;
   wrappedSwipe = null;
   if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-    showWrappedCard(wrappedIndex + (dx < 0 ? 1 : -1));
+    const direction = dx < 0 ? 1 : -1;
+    if (wrappedGallery.hidden || (wrappedPhotoIndex === 0 && direction < 0)) {
+      showWrappedCard(wrappedIndex + direction);
+    } else {
+      showWrappedPhoto(wrappedPhotoIndex + direction);
+    }
   }
 });
 wrappedViewport.addEventListener("pointercancel", event => {
@@ -1915,6 +2041,7 @@ jump.addEventListener("click", event => {
 dialog.querySelector(".close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 dialog.addEventListener("close", () => {
+  wrappedPhotoFrame.replaceChildren();
   $("wrapped-players").replaceChildren();
   clearBochumDrag();
   closeScratchTicket();
